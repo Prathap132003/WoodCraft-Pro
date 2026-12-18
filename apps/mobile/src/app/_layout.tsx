@@ -70,6 +70,7 @@ function RootNavigator() {
         screenOptions={{
           headerTintColor: colors.wood,
           headerStyle: { backgroundColor: colors.cream },
+          headerTitleAlign: 'center',
           headerShadowVisible: false,
           headerTitleStyle: { fontWeight: '700' },
           contentStyle: { backgroundColor: colors.cream },
@@ -101,6 +102,7 @@ function RootNavigator() {
           <Stack.Screen name="settings" options={{ title: t('settings.title') }} />
           <Stack.Screen name="sync" options={{ title: t('sync.title') }} />
           <Stack.Screen name="designs" options={{ title: t('designs.title') }} />
+          <Stack.Screen name="search" options={{ title: t('common.search') }} />
         </Stack.Protected>
       </Stack>
       {signedIn && <OfflineBanner />}

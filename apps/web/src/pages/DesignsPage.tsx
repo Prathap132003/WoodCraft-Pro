@@ -116,7 +116,7 @@ export function DesignsPage() {
                         {t('designs.enquire')}
                       </Button>
                       <a
-                        href={whatsappShareLink(`${title} – WoodCraft Pro ${window.location.origin}/designs`)}
+                        href={whatsappShareLink(`${title} – Triple Dot WoodCraft ${window.location.origin}/designs`)}
                         target="_blank"
                         rel="noreferrer"
                         className="inline-flex h-9 items-center rounded-xl border border-line px-3 text-sm hover:border-gold"

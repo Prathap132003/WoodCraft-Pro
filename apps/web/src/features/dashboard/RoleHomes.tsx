@@ -1,11 +1,11 @@
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { CalendarClock, MessageCircle, Palette, Plus } from 'lucide-react';
+import { ArrowRight, CalendarClock, FileText, FolderOpen, Headset, MessageCircle, MessageSquareText, Palette, Plus, Star } from 'lucide-react';
 import { queryKeys } from '@woodcraft/shared-services';
 import type { TaskStatus } from '@woodcraft/shared-types';
 import { TASK_STATUSES } from '@woodcraft/shared-constants';
-import { formatDate, formatDateTime, whatsappLink } from '@woodcraft/shared-utils';
+import { formatDate, formatDateTime, formatINR, whatsappLink } from '@woodcraft/shared-utils';
 import { BUSINESS_WHATSAPP, services } from '@/services/supabase';
 import { useAuth } from '@/stores/auth';
 import { useAppMutation } from '@/hooks/useAppMutation';
@@ -133,66 +133,132 @@ export function StaffTasksPage() {
 }
 
 export function CustomerHome() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const profile = useAuth((s) => s.profile)!;
   const projects = useQuery({ queryKey: queryKeys.projects.list({ mine: true }), queryFn: () => services.projects.list({ pageSize: 50 }) });
-  const quotations = useQuery({ queryKey: queryKeys.quotations.list({ mine: true }), queryFn: () => services.quotations.list({ pageSize: 10 }) });
-  const wa = whatsappLink(BUSINESS_WHATSAPP, `Hello WoodCraft Pro, this is ${profile.full_name}.`);
+  const quotations = useQuery({ queryKey: queryKeys.quotations.list({ mine: true }), queryFn: () => services.quotations.list({ pageSize: 20 }) });
+  const enquiries = useQuery({ queryKey: queryKeys.enquiries.list({ mine: true }), queryFn: () => services.enquiries.list({ pageSize: 50 }) });
+  const wa = whatsappLink(BUSINESS_WHATSAPP, `Hello Triple Dot WoodCraft, this is ${profile.full_name}.`);
+  const awaiting = (quotations.data?.rows ?? []).filter((q) => q.status === 'SENT').length;
+
+  const tiles = [
+    { label: t('nav.myProjects'), value: projects.data?.count, icon: FolderOpen, to: '#my-projects' },
+    { label: t('nav.myQuotations'), value: quotations.data?.count, icon: FileText, to: '#my-quotations' },
+    { label: t('nav.myEnquiries'), value: enquiries.data?.count, icon: MessageSquareText, to: '/customer/enquiries' },
+    { label: t('customerHome.pendingActions'), value: quotations.data ? awaiting : undefined, icon: Star, to: '#my-quotations' },
+  ];
 
   return (
-    <div className="space-y-8 animate-in">
-      <div className="wood-grain relative overflow-hidden rounded-[var(--radius-card)] p-7 text-cream sm:p-10">
-        <h1 className="font-display text-4xl font-semibold">{t('customerHome.title', { name: profile.full_name.split(' ')[0] })}</h1>
-        <p className="mt-2 max-w-xl text-cream/75">{t('customerHome.subtitle')}</p>
-        <div className="mt-6 flex flex-wrap gap-2">
-          <ButtonLink to="/customer/enquiries?new=1" variant="secondary" icon={<Plus className="size-4" />}>
-            {t('customerHome.startEnquiry')}
-          </ButtonLink>
-          <Link to="/designs" className="inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-medium text-cream ring-1 ring-white/25 hover:bg-white/10">
-            <Palette className="size-4" /> {t('nav.designs')}
-          </Link>
-          {wa && (
-            <a href={wa} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#1f7a4d] px-4 text-sm font-medium text-white">
-              <MessageCircle className="size-4" /> {t('customerHome.contactUs')}
-            </a>
-          )}
-        </div>
-      </div>
-
-      <section>
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">{t('nav.myProjects')}</h2>
-        <QueryState query={projects} isEmpty={(d) => d.rows.length === 0} empty={<Card><EmptyState title={t('projects.customerEmpty')} /></Card>}>
-          {(data) => (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {data.rows.map((p) => (
-                <ProjectCard key={p.id} p={{ ...p, budget: null, customer: null }} to={`/customer/projects/${p.id}`} />
-              ))}
+    <div className="space-y-6 animate-in">
+      <section className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
+        {/* Welcome banner */}
+        <div className="wood relative overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-soft)]">
+          <img src="/brand/interiors/cust-hero.webp" alt="" className="absolute inset-y-0 right-0 hidden h-full w-1/2 object-cover sm:block" />
+          <div className="absolute inset-0 hidden bg-gradient-to-r from-[#4a2c19] via-[#4a2c19]/85 to-transparent sm:block" />
+          <div className="relative p-7 sm:max-w-[62%] sm:p-9">
+            <h1 className="font-display text-3xl font-bold text-cream sm:text-4xl">{t('customerHome.welcome', { name: profile.full_name.split(' ')[0] })}</h1>
+            <p className="mt-2 text-cream/80">{t('customerHome.heroSub')}</p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <Link to="/customer/enquiries?new=1" className="inline-flex items-center gap-2 rounded-full bg-cream px-5 py-2.5 text-sm font-semibold text-walnut shadow-sm hover:bg-white">
+                <Plus className="size-4" /> {t('customerHome.startEnquiry')} <ArrowRight className="size-4" />
+              </Link>
+              <Link to="/designs" className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium text-cream ring-1 ring-cream/40 hover:bg-white/10">
+                <Palette className="size-4" /> {t('nav.designs')}
+              </Link>
             </div>
-          )}
-        </QueryState>
+          </div>
+        </div>
+        {/* Count tiles */}
+        <div className="grid grid-cols-2 gap-4">
+          {tiles.map((tile) => {
+            const inner = (
+              <div className="card flex h-full flex-col items-center justify-center gap-2 p-4 text-center transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]">
+                <span className="icon-badge-soft size-12">
+                  <tile.icon className="size-5" />
+                </span>
+                <p className="text-sm text-muted">{tile.label}</p>
+                <p className="text-3xl font-bold tabular-nums text-wood">{tile.value ?? '–'}</p>
+              </div>
+            );
+            return tile.to.startsWith('#') ? (
+              <a key={tile.label} href={tile.to}>
+                {inner}
+              </a>
+            ) : (
+              <Link key={tile.label} to={tile.to}>
+                {inner}
+              </Link>
+            );
+          })}
+        </div>
       </section>
 
-      <section>
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">{t('nav.myQuotations')}</h2>
-        <Card>
-          <QueryState query={quotations} isEmpty={(d) => d.rows.length === 0} empty={<EmptyState title={t('quotations.customerEmpty')} />}>
-            {(data) => (
+      <section className="grid gap-6 xl:grid-cols-[1.4fr_1fr_0.8fr]">
+        <Card id="my-projects" className="p-5">
+          <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-wood">
+            <FolderOpen className="size-5" /> {t('nav.myProjects')}
+          </h2>
+          <QueryState
+            query={projects}
+            isEmpty={(d) => d.rows.length === 0}
+            empty={
+              <EmptyState
+                title={t('projects.customerEmpty')}
+                action={<ButtonLink to="/designs" size="sm">{t('customerHome.exploreDesigns')}</ButtonLink>}
+              />
+            }
+          >
+            {(d) => (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {d.rows.map((p) => (
+                  <ProjectCard key={p.id} p={{ ...p, budget: null, customer: null }} to={`/customer/projects/${p.id}`} />
+                ))}
+              </div>
+            )}
+          </QueryState>
+        </Card>
+
+        <Card id="my-quotations" className="p-5">
+          <h2 className="mb-4 text-lg font-semibold text-wood">{t('customerHome.latestQuotations')}</h2>
+          <QueryState
+            query={quotations}
+            isEmpty={(d) => d.rows.length === 0}
+            empty={
+              <EmptyState
+                title={t('quotations.customerEmpty')}
+                action={<ButtonLink to="/customer/enquiries?new=1" size="sm">{t('customerHome.requestQuotation')}</ButtonLink>}
+              />
+            }
+          >
+            {(d) => (
               <ul className="divide-y divide-line/70">
-                {data.rows.map((q) => (
-                  <li key={q.id} className="flex items-center justify-between px-5 py-3.5">
-                    <div>
-                      <p className="font-medium">
-                        {q.quotation_number} <span className="text-muted">v{q.version}</span>
-                      </p>
-                      <p className="text-sm text-muted">{q.project?.title}</p>
-                    </div>
+                {d.rows.slice(0, 6).map((q) => (
+                  <li key={q.id} className="flex items-center justify-between gap-3 py-3 text-sm">
+                    <span className="font-medium">{q.quotation_number}</span>
                     <StatusBadge status={q.status} group="quotationStatus" />
+                    <span className="font-semibold tabular-nums">{formatINR(q.grand_total, { compact: true })}</span>
+                    <span className="hidden text-muted sm:inline">{formatDate(q.quotation_date, i18n.language)}</span>
                   </li>
                 ))}
               </ul>
             )}
           </QueryState>
         </Card>
+
+        <div className="card relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-gold-soft to-beige p-6">
+          <div>
+            <h2 className="font-display text-2xl font-semibold text-wood">{t('customerHome.needHelp')}</h2>
+            <p className="mt-1 text-sm text-muted">{t('customerHome.needHelpBody')}</p>
+          </div>
+          <span className="icon-badge my-5 size-16 self-center">
+            <Headset className="size-7" />
+          </span>
+          {wa && (
+            <a href={wa} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full bg-walnut px-4 py-2.5 text-sm font-semibold text-cream hover:bg-wood">
+              <MessageCircle className="size-4" /> {t('customerHome.contactUs')} <ArrowRight className="size-4" />
+            </a>
+          )}
+        </div>
       </section>
     </div>
   );

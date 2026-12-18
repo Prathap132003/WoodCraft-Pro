@@ -34,6 +34,7 @@ const settings = () => import('@/features/settings/SettingsPages');
 const SettingsPage = lazy(() => settings().then((m) => ({ default: m.SettingsPage })));
 const TeamPage = lazy(() => settings().then((m) => ({ default: m.TeamPage })));
 const NotificationsPage = lazy(() => settings().then((m) => ({ default: m.NotificationsPage })));
+const SearchPage = lazy(() => import('@/pages/SearchPage').then((m) => ({ default: m.SearchPage })));
 
 const S = ({ children }: { children: ReactNode }) => <Suspense fallback={<FullPageLoader />}>{children}</Suspense>;
 
@@ -87,6 +88,9 @@ export function AppRouter() {
           <Route element={<RequireRole roles={['OWNER', 'STAFF', 'CUSTOMER']}><AppLayout /></RequireRole>}>
             <Route path="settings" element={<SettingsPage />} />
             <Route path="notifications" element={<NotificationsPage />} />
+          </Route>
+          <Route element={<RequireRole roles={['OWNER', 'STAFF']}><AppLayout /></RequireRole>}>
+            <Route path="search" element={<SearchPage />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

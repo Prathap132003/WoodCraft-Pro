@@ -1,141 +1,159 @@
-import { Linking, StyleSheet, View } from 'react-native';
+import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { queryKeys } from '@woodcraft/shared-services';
-import { formatDateTime, formatINR, timeAgo, whatsappLink } from '@woodcraft/shared-utils';
+import { formatDateTime, formatINR, whatsappLink } from '@woodcraft/shared-utils';
 import { BUSINESS_WHATSAPP, services } from '@/services/supabase';
 import { useMe } from '@/hooks';
-import {
-  Button,
-  Card,
-  Divider,
-  EmptyState,
-  Header,
-  IconButton,
-  ListItem,
-  QueryView,
-  Row,
-  Screen,
-  Section,
-  Skeleton,
-  StatusBadge,
-  T,
-  type IconName,
-} from '@/components/ui';
+import { Avatar, Card, Divider, EmptyState, ListItem, QueryView, Screen, Skeleton, StatusBadge, T, type IconName } from '@/components/ui';
+import { BrandHeader, IconBadge, INTERIORS, LOGO_FULL, NotificationBell, PillButton, SectionTitle, WoodCard, brandStyles } from '@/components/brand';
 import { ProjectCard } from '@/features/projects/ProjectCard';
-import { colors, radius, space } from '@/theme';
+import { colors, radius, serif, shadow, space } from '@/theme';
 
-export function NotificationBell() {
-  const router = useRouter();
-  const { t } = useTranslation();
-  const unread = useQuery({ queryKey: queryKeys.notifications.unread, queryFn: () => services.notifications.unreadCount(), refetchInterval: 120_000 });
-  return <IconButton icon="notifications-outline" label={t('nav.notifications')} badge={unread.data ?? 0} onPress={() => router.push('/notifications')} />;
-}
+export { NotificationBell } from '@/components/brand';
 
-function Stat({ label, value, icon, tone = colors.walnut, onPress }: { label: string; value: string | number; icon: IconName; tone?: string; onPress?: () => void }) {
+/** Empty state card with a soft icon and a call to action, as in the mockups. */
+function EmptyCard({ icon, text, action, onAction }: { icon: IconName; text: string; action: string; onAction: () => void }) {
   return (
-    <Card style={styles.stat} onPress={onPress} accessibilityLabel={`${label}: ${value}`}>
-      <View style={[styles.statIcon, { backgroundColor: `${tone}1A` }]}>
-        <Ionicons name={icon} size={18} color={tone} />
-      </View>
-      <T variant="caption" numberOfLines={2}>
-        {label}
-      </T>
-      <T variant="heading" numberOfLines={1}>
-        {value}
-      </T>
+    <Card style={{ alignItems: 'center', paddingVertical: space.xl, gap: space.md }}>
+      <IconBadge icon={icon} size={64} />
+      <T style={{ textAlign: 'center', fontSize: 16 }}>{text}</T>
+      <PillButton title={action} variant="dark" trailing onPress={onAction} />
     </Card>
   );
 }
 
+// ---------------------------------------------------------------------
+// Owner
+// ---------------------------------------------------------------------
+function ActionTile({ icon, title, hint, onPress }: { icon: IconName; title: string; hint: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={title} style={({ pressed }) => [styles.tile, pressed && { opacity: 0.85 }]}>
+      <IconBadge icon={icon} size={50} />
+      <View style={{ flex: 1, minWidth: 0, paddingBottom: 14 }}>
+        <Text style={styles.tileTitle} numberOfLines={2}>
+          {title}
+        </Text>
+        <Text style={styles.tileHint} numberOfLines={2}>
+          {hint}
+        </Text>
+      </View>
+      <View style={styles.tileArrow}>
+        <Ionicons name="arrow-forward" size={14} color={colors.cream} />
+      </View>
+    </Pressable>
+  );
+}
+
 export function OwnerDashboard() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const router = useRouter();
   const me = useMe()!;
   const stats = useQuery({ queryKey: queryKeys.dashboard, queryFn: () => services.dashboard.ownerStats() });
-  const enquiries = useQuery({ queryKey: queryKeys.enquiries.recent, queryFn: () => services.enquiries.recent(5) });
-  const updates = useQuery({ queryKey: queryKeys.projects.latestUpdates, queryFn: () => services.projects.latestUpdates(5) });
-  const refresh = () => Promise.all([stats.refetch(), enquiries.refetch(), updates.refetch()]);
   const s = stats.data;
 
   return (
-    <Screen onRefresh={() => void refresh()} refreshing={stats.isRefetching}>
-      <Header title={t('dashboard.greeting', { name: me.full_name.split(' ')[0] })} subtitle={t('dashboard.overview')} right={<NotificationBell />} />
-
-      <Row style={{ flexWrap: 'wrap' }}>
-        <Button small title={t('dashboard.addCustomer')} icon="person-add-outline" onPress={() => router.push('/customers/new')} />
-        <Button small variant="secondary" title={t('dashboard.createProject')} icon="add" onPress={() => router.push('/projects/new')} />
-        <Button small variant="secondary" title={t('enquiries.new')} icon="chatbubble-ellipses-outline" onPress={() => router.push('/enquiries/new')} />
-      </Row>
-
-      <View style={styles.grid}>
-        {stats.isError ? (
-          <Card style={{ width: '100%' }}>
-            <T>{t('common.errorBody')}</T>
-            <Button small variant="secondary" title={t('common.retry')} onPress={() => void stats.refetch()} style={{ marginTop: space.sm }} />
-          </Card>
-        ) : !s ? (
-          Array.from({ length: 6 }, (_, i) => <Skeleton key={i} height={96} width="48%" style={{ borderRadius: radius.lg }} />)
-        ) : (
-          <>
-            <Stat label={t('dashboard.monthlyRevenue')} value={formatINR(s.monthly_revenue, { compact: true })} icon="trending-up" tone={colors.forest} />
-            <Stat label={t('dashboard.monthlyExpenses')} value={formatINR(s.monthly_expenses, { compact: true })} icon="wallet-outline" />
-            <Stat label={t('dashboard.outstanding')} value={formatINR(s.outstanding_payments, { compact: true })} icon="receipt-outline" tone={colors.gold} />
-            <Stat label={t('dashboard.paymentsReceived')} value={formatINR(s.payments_received, { compact: true })} icon="checkmark-done" tone={colors.forest} />
-            <Stat label={t('dashboard.activeProjects')} value={s.active_projects} icon="briefcase-outline" onPress={() => router.push('/owner/projects')} />
-            <Stat label={t('dashboard.pendingEnquiries')} value={s.pending_enquiries} icon="chatbubbles-outline" tone={colors.gold} onPress={() => router.push('/owner/enquiries')} />
-            <Stat label={t('dashboard.pendingQuotations')} value={`${s.pending_quotations} · ${formatINR(s.quotation_value, { compact: true })}`} icon="document-text-outline" />
-            <Stat label={t('dashboard.totalCustomers')} value={s.total_customers} icon="people-outline" onPress={() => router.push('/owner/customers')} />
-            <Stat label={t('dashboard.upcomingAppointments')} value={s.upcoming_appointments} icon="calendar-outline" />
-            <Stat label={t('dashboard.lowStock')} value={s.low_stock_items} icon="alert-circle-outline" tone={s.low_stock_items ? colors.danger : colors.walnut} />
-          </>
-        )}
+    <Screen onRefresh={() => void stats.refetch()} refreshing={stats.isRefetching} contentStyle={{ paddingTop: 0 }}>
+      {/* Logo + interior header */}
+      <View style={styles.ownerTop}>
+        <Image source={INTERIORS.ownerHero} style={styles.ownerTopImg} resizeMode="cover" />
+        <View style={styles.ownerTopBar}>
+          <Pressable onPress={() => router.push('/owner/more')} accessibilityRole="button" accessibilityLabel={t('mobile.more')} style={styles.roundBtn}>
+            <Ionicons name="menu" size={24} color={colors.walnut} />
+          </Pressable>
+          <View style={styles.roundBtn}>
+            <NotificationBell />
+          </View>
+        </View>
+        <Image source={LOGO_FULL} style={styles.ownerLogo} resizeMode="contain" accessibilityLabel="Triple Dot WoodCraft" />
       </View>
 
-      <Section title={t('dashboard.recentEnquiries')}>
-        <Card>
-          <QueryView query={enquiries} isEmpty={(d) => d.length === 0} empty={<EmptyState title={t('enquiries.empty')} />}>
-            {(rows) =>
-              rows.map((e, i) => (
-                <View key={e.id}>
-                  {i > 0 && <Divider />}
-                  <ListItem
-                    title={e.customer?.full_name ?? '—'}
-                    subtitle={`${t(`enums.projectType.${e.project_type}`)} · ${timeAgo(e.created_at, i18n.language)}`}
-                    right={<StatusBadge status={e.status} group="enquiryStatus" />}
-                    onPress={() => router.push(`/enquiries/${e.id}`)}
-                  />
-                </View>
-              ))
-            }
-          </QueryView>
-        </Card>
-      </Section>
+      {/* Greeting */}
+      <Card style={styles.greet}>
+        <Avatar name={me.full_name} size={54} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={styles.greetName} numberOfLines={1}>
+            {me.full_name.split(' ')[0]} 👋
+          </Text>
+          <T variant="caption" numberOfLines={2}>
+            {t('brand.letsBuild')}
+          </T>
+        </View>
+        <PillButton title={t('brand.viewProfile')} variant="dark" trailing onPress={() => router.push('/settings')} />
+      </Card>
 
-      <Section title={t('dashboard.latestUpdates')}>
-        <Card>
-          <QueryView query={updates} isEmpty={(d) => d.length === 0} empty={<EmptyState title={t('projects.noUpdates')} />}>
-            {(rows) =>
-              rows.map((u, i) => (
-                <View key={u.id}>
-                  {i > 0 && <Divider />}
-                  <ListItem
-                    title={u.project?.title ?? ''}
-                    subtitle={`${u.message}\n${u.author?.full_name ?? ''} · ${timeAgo(u.created_at, i18n.language)}`}
-                    onPress={() => router.push(`/projects/${u.project_id}`)}
-                  />
-                </View>
-              ))
-            }
-          </QueryView>
-        </Card>
-      </Section>
+      {/* Business overview */}
+      <WoodCard style={{ marginTop: space.md, padding: space.lg }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
+            <Ionicons name="stats-chart" size={20} color={colors.cream} />
+            <Text style={{ color: colors.cream, fontSize: 18, fontWeight: '700', flexShrink: 1 }} numberOfLines={1}>
+              {t('brand.businessOverview')}
+            </Text>
+          </View>
+          <View style={styles.chip}>
+            <Text style={{ color: colors.cream, fontSize: 13 }}>{t('brand.thisMonth')}</Text>
+          </View>
+        </View>
+        {stats.isError ? (
+          <Text style={{ color: colors.cream, marginTop: space.md }}>{t('common.errorBody')}</Text>
+        ) : (
+          <View style={styles.metrics}>
+            {[
+              { icon: 'wallet-outline' as IconName, label: t('dashboard.revenue'), value: s ? formatINR(s.monthly_revenue, { compact: true }) : null },
+              { icon: 'receipt-outline' as IconName, label: t('dashboard.expenses'), value: s ? formatINR(s.monthly_expenses, { compact: true }) : null },
+              { icon: 'card-outline' as IconName, label: t('brand.payments'), value: s ? formatINR(s.payments_received, { compact: true }) : null },
+              { icon: 'folder-open-outline' as IconName, label: t('nav.projects'), value: s ? String(s.active_projects) : null },
+            ].map((m, i) => (
+              <View key={m.label} style={[styles.metric, i > 0 && styles.metricDivider]}>
+                <Ionicons name={m.icon} size={22} color="#E7C49A" />
+                {m.value == null ? <Skeleton height={18} width={40} style={{ marginTop: 6, opacity: 0.4 }} /> : <Text style={styles.metricValue}>{m.value}</Text>}
+                <Text style={styles.metricLabel} numberOfLines={1}>
+                  {m.label}
+                </Text>
+              </View>
+            ))}
+          </View>
+        )}
+      </WoodCard>
+
+      {/* Action tiles */}
+      <View style={styles.tiles}>
+        <ActionTile icon="person-add-outline" title={t('dashboard.addCustomer')} hint={t('brand.addCustomerHint')} onPress={() => router.push('/customers/new')} />
+        <ActionTile icon="add-circle-outline" title={t('dashboard.createProject')} hint={t('brand.createProjectHint')} onPress={() => router.push('/projects/new')} />
+        <ActionTile icon="search" title={t('common.search')} hint={t('brand.searchHint')} onPress={() => router.push('/search')} />
+        <ActionTile
+          icon="clipboard-outline"
+          title={t('nav.enquiries')}
+          hint={s ? `${s.pending_enquiries} · ${t('brand.enquiriesHint')}` : t('brand.enquiriesHint')}
+          onPress={() => router.push('/owner/enquiries')}
+        />
+        <ActionTile icon="color-palette-outline" title={t('nav.designs')} hint={t('brand.designsHint')} onPress={() => router.push('/designs')} />
+        <ActionTile icon="people-outline" title={t('nav.customers')} hint={t('brand.customersHint')} onPress={() => router.push('/owner/customers')} />
+      </View>
+
+      {/* Promo */}
+      <WoodCard style={{ marginTop: space.md }}>
+        <View style={{ flexDirection: 'row', minHeight: 150 }}>
+          <View style={{ flex: 1.15, padding: space.lg, justifyContent: 'center' }}>
+            <Text style={[brandStyles.heroTitle, { fontSize: 22, lineHeight: 28 }]}>{t('brand.promoTitle')}</Text>
+            <Text style={brandStyles.heroBody}>{t('brand.promoBody')}</Text>
+            <View style={{ marginTop: space.md, alignSelf: 'flex-start' }}>
+              <PillButton title={t('customerHome.exploreDesigns')} trailing onPress={() => router.push('/designs')} />
+            </View>
+          </View>
+          <Image source={INTERIORS.promo} style={styles.promoImg} resizeMode="cover" />
+        </View>
+      </WoodCard>
     </Screen>
   );
 }
 
+// ---------------------------------------------------------------------
+// Staff
+// ---------------------------------------------------------------------
 export function StaffHome() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -145,22 +163,23 @@ export function StaffHome() {
 
   return (
     <Screen onRefresh={() => void Promise.all([assignments.refetch(), visits.refetch()])} refreshing={assignments.isRefetching}>
-      <Header title={t('dashboard.greeting', { name: me.full_name.split(' ')[0] })} subtitle={t('staffHome.title')} right={<NotificationBell />} />
-      <QueryView query={visits} isEmpty={(d) => d.length === 0} empty={null} skeleton={null}>
-        {(rows) => (
-          <Card style={{ backgroundColor: colors.goldSoft, marginBottom: space.lg }}>
-            <T variant="eyebrow">{t('nav.siteVisits')}</T>
-            {rows.map((a) => (
-              <T key={a.id} style={{ marginTop: 6 }}>
-                {formatDateTime(a.starts_at, i18n.language)} · {a.title}
-              </T>
-            ))}
-          </Card>
-        )}
-      </QueryView>
-      <T variant="eyebrow" style={{ marginBottom: space.sm }}>
-        {t('staffHome.assignedProjects')}
-      </T>
+      <BrandHeader />
+      <WoodCard style={{ padding: space.xl }}>
+        <Text style={brandStyles.heroTitle}>{t('dashboard.greeting', { name: me.full_name.split(' ')[0] })}</Text>
+        <Text style={brandStyles.heroBody}>{t('staffHome.title')}</Text>
+        <QueryView query={visits} isEmpty={(d) => d.length === 0} empty={null} skeleton={null}>
+          {(rows) => (
+            <View style={{ marginTop: space.md, gap: 4 }}>
+              {rows.map((a) => (
+                <Text key={a.id} style={{ color: '#E7C49A', fontSize: 14 }}>
+                  {formatDateTime(a.starts_at, i18n.language)} · {a.title}
+                </Text>
+              ))}
+            </View>
+          )}
+        </QueryView>
+      </WoodCard>
+      <SectionTitle title={t('staffHome.assignedProjects')} />
       <QueryView query={assignments} isEmpty={(d) => d.length === 0} empty={<EmptyState title={t('projects.staffEmpty')} icon="briefcase-outline" />}>
         {(rows) => (
           <View style={{ gap: space.md }}>
@@ -180,69 +199,120 @@ export function StaffHome() {
   );
 }
 
+// ---------------------------------------------------------------------
+// Customer
+// ---------------------------------------------------------------------
 export function CustomerHome() {
   const { t } = useTranslation();
   const router = useRouter();
   const me = useMe()!;
   const projects = useQuery({ queryKey: queryKeys.projects.list({ mine: true }), queryFn: () => services.projects.list({ pageSize: 50 }) });
   const quotations = useQuery({ queryKey: queryKeys.quotations.list({ mine: true }), queryFn: () => services.quotations.list({ pageSize: 10 }) });
-  const wa = whatsappLink(BUSINESS_WHATSAPP, `Hello WoodCraft Pro, this is ${me.full_name}.`);
+  const wa = whatsappLink(BUSINESS_WHATSAPP, `Hello Triple Dot WoodCraft, this is ${me.full_name}.`);
+  const welcome = t('customerHome.welcome', { name: '' }).replace(/[,!\s]+$/, ',');
 
   return (
     <Screen onRefresh={() => void Promise.all([projects.refetch(), quotations.refetch()])} refreshing={projects.isRefetching}>
-      <Row style={{ justifyContent: 'flex-end' }}>
-        <NotificationBell />
-      </Row>
-      <View style={styles.hero}>
-        <T variant="title" color={colors.cream}>
-          {t('customerHome.title', { name: me.full_name.split(' ')[0] })}
-        </T>
-        <T color="rgba(245,240,232,0.75)" style={{ marginTop: 6 }}>
-          {t('customerHome.subtitle')}
-        </T>
-        <View style={{ gap: space.sm, marginTop: space.lg }}>
-          <Button title={t('customerHome.startEnquiry')} variant="secondary" icon="add" onPress={() => router.push('/enquiries/new')} />
-          {wa && <Button title={t('customerHome.contactUs')} variant="whatsapp" icon="logo-whatsapp" onPress={() => void Linking.openURL(wa)} />}
+      <BrandHeader />
+
+      <WoodCard>
+        <View style={{ flexDirection: 'row' }}>
+          <View style={{ flex: 1.2, padding: space.xl, paddingRight: space.sm }}>
+            <Text style={brandStyles.heroTitle}>{welcome}</Text>
+            <Text style={brandStyles.heroName} numberOfLines={1}>
+              {me.full_name.split(' ')[0]}
+            </Text>
+            <Text style={brandStyles.heroBody}>{t('customerHome.subtitle')}</Text>
+          </View>
+          <Image source={INTERIORS.customerHero} style={styles.custHeroImg} resizeMode="cover" />
         </View>
-      </View>
-
-      <Section title={t('nav.myProjects')}>
-        <QueryView query={projects} isEmpty={(d) => d.rows.length === 0} empty={<EmptyState title={t('projects.customerEmpty')} icon="home-outline" />}>
-          {(d) => (
-            <View style={{ gap: space.md }}>
-              {d.rows.map((p) => (
-                <ProjectCard key={p.id} project={{ ...p, customer: null }} onPress={() => router.push(`/projects/${p.id}`)} />
-              ))}
+        <View style={{ paddingHorizontal: space.xl, paddingBottom: space.xl, gap: space.sm }}>
+          <PillButton title={t('customerHome.startEnquiry')} icon="add" trailing onPress={() => router.push('/enquiries/new')} />
+          <View style={{ flexDirection: 'row', gap: space.sm }}>
+            <View style={{ flex: 1 }}>
+              <PillButton title={t('nav.designs')} icon="color-palette-outline" variant="outline" onPress={() => router.push('/customer/designs')} />
             </View>
-          )}
-        </QueryView>
-      </Section>
+            {wa ? (
+              <View style={{ flex: 1 }}>
+                <PillButton title={t('customerHome.contactUs')} icon="logo-whatsapp" variant="whatsapp" onPress={() => void Linking.openURL(wa)} />
+              </View>
+            ) : null}
+          </View>
+        </View>
+      </WoodCard>
 
-      <Section title={t('nav.myQuotations')}>
-        <Card>
-          <QueryView query={quotations} isEmpty={(d) => d.rows.length === 0} empty={<EmptyState title={t('quotations.customerEmpty')} />}>
-            {(d) =>
-              d.rows.map((q, i) => (
-                <View key={q.id}>
-                  {i > 0 && <Divider />}
-                  <ListItem
-                    title={`${q.quotation_number} v${q.version}`}
-                    subtitle={`${q.project?.title ?? ''} · ${formatINR(q.grand_total)}`}
-                    right={<StatusBadge status={q.status} group="quotationStatus" />}
-                  />
-                </View>
-              ))
-            }
-          </QueryView>
-        </Card>
-      </Section>
+      <SectionTitle title={t('nav.myProjects')} />
+      <QueryView
+        query={projects}
+        isEmpty={(d) => d.rows.length === 0}
+        empty={<EmptyCard icon="home-outline" text={t('projects.customerEmpty')} action={t('customerHome.exploreDesigns')} onAction={() => router.push('/customer/designs')} />}
+      >
+        {(d) => (
+          <View style={{ gap: space.md }}>
+            {d.rows.map((p) => (
+              <ProjectCard key={p.id} project={{ ...p, customer: null }} onPress={() => router.push(`/projects/${p.id}`)} />
+            ))}
+          </View>
+        )}
+      </QueryView>
+
+      <SectionTitle title={t('nav.myQuotations')} />
+      <QueryView
+        query={quotations}
+        isEmpty={(d) => d.rows.length === 0}
+        empty={<EmptyCard icon="document-text-outline" text={t('quotations.customerEmpty')} action={t('customerHome.requestQuotation')} onAction={() => router.push('/enquiries/new')} />}
+      >
+        {(d) => (
+          <Card>
+            {d.rows.map((q, i) => (
+              <View key={q.id}>
+                {i > 0 && <Divider />}
+                <ListItem
+                  title={`${q.quotation_number} v${q.version}`}
+                  subtitle={`${q.project?.title ?? ''} · ${formatINR(q.grand_total)}`}
+                  right={<StatusBadge status={q.status} group="quotationStatus" />}
+                />
+              </View>
+            ))}
+          </Card>
+        )}
+      </QueryView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: space.md, marginTop: space.lg },
-  stat: { width: '48%', padding: space.md, gap: 4 },
-  statIcon: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
-  hero: { backgroundColor: colors.wood, borderRadius: radius.lg, padding: space.xl },
+  ownerTop: { marginHorizontal: -space.lg, height: 240, marginBottom: -28 },
+  ownerTopImg: { position: 'absolute', right: 0, top: 0, bottom: 0, width: '56%', borderBottomLeftRadius: 140 },
+  ownerTopBar: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: space.md, paddingTop: space.sm },
+  roundBtn: { width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(251,244,236,0.92)', alignItems: 'center', justifyContent: 'center' },
+  ownerLogo: { position: 'absolute', left: space.sm, top: 60, width: 210, height: 125 },
+  greet: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.xl },
+  greetName: { fontSize: 22, fontWeight: '700', color: colors.wood, fontFamily: serif },
+  chip: { borderWidth: 1, borderColor: 'rgba(251,244,236,0.5)', borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 5 },
+  metrics: { flexDirection: 'row', marginTop: space.lg },
+  metric: { flex: 1, alignItems: 'center', gap: 3, paddingHorizontal: 2 },
+  metricDivider: { borderLeftWidth: 1, borderLeftColor: 'rgba(251,244,236,0.25)' },
+  metricValue: { color: colors.cream, fontSize: 17, fontWeight: '700', marginTop: 2 },
+  metricLabel: { color: 'rgba(251,244,236,0.8)', fontSize: 12 },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: space.md, marginTop: space.md },
+  tile: {
+    width: '48.4%',
+    minHeight: 100,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.line,
+    padding: space.md,
+    paddingRight: space.sm,
+    ...shadow,
+  },
+  tileTitle: { fontSize: 15, fontWeight: '700', color: colors.wood },
+  tileHint: { fontSize: 12, color: colors.muted, marginTop: 2 },
+  tileArrow: { position: 'absolute', right: 8, bottom: 8, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.walnut, alignItems: 'center', justifyContent: 'center' },
+  promoImg: { flex: 1, borderTopLeftRadius: 80 },
+  custHeroImg: { flex: 0.9, minHeight: 200, borderTopLeftRadius: 120, borderBottomLeftRadius: 120 },
 });

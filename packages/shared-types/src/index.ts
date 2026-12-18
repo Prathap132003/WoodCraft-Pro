@@ -54,6 +54,7 @@ export type BusinessSettings = Tables<'business_settings'>;
 /** Shape returned by `owner_dashboard_stats()`. */
 export interface DashboardStats {
   total_customers: number;
+  total_enquiries: number;
   total_projects: number;
   active_projects: number;
   completed_projects: number;

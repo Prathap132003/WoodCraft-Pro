@@ -1,56 +1,149 @@
-import { Link, Outlet } from 'react-router';
+import { useState } from 'react';
+import { Link, NavLink, Outlet } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { ArrowUp, Mail, Menu, MessageCircle, Phone, X } from 'lucide-react';
+import { telLink, whatsappLink } from '@woodcraft/shared-utils';
 import { Logo } from '@/components/Logo';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
-import { ButtonLink } from '@/components/ui';
+import { BUSINESS_WHATSAPP } from '@/services/supabase';
 import { homePathFor, useAuth } from '@/stores/auth';
+import { cx } from '@/components/ui';
 
 export function PublicLayout() {
   const { t } = useTranslation();
   const { status, profile } = useAuth();
+  const [open, setOpen] = useState(false);
+  const links = [
+    { href: '/#home', label: t('landing.nav.home') },
+    { href: '/#about', label: t('landing.nav.about') },
+    { href: '/#services', label: t('landing.nav.services') },
+    { href: '/#projects', label: t('landing.nav.projects') },
+    { href: '/#contact', label: t('landing.nav.contact') },
+  ];
+  const wa = whatsappLink(BUSINESS_WHATSAPP);
+  const tel = telLink(BUSINESS_WHATSAPP);
+
+  const account =
+    status === 'signed-in' && profile ? (
+      <Link to={homePathFor(profile.role)} className="rounded-full bg-walnut px-5 py-2 text-sm font-semibold text-cream hover:bg-wood">
+        {t('nav.dashboard')}
+      </Link>
+    ) : (
+      <>
+        <Link to="/login" className="rounded-full border border-walnut/60 px-5 py-2 text-sm font-semibold text-walnut hover:bg-beige">
+          {t('auth.signIn')}
+        </Link>
+        <Link to="/signup" className="rounded-full bg-walnut px-5 py-2 text-sm font-semibold text-cream hover:bg-wood">
+          {t('auth.signUp')}
+        </Link>
+      </>
+    );
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-40 border-b border-line/60 bg-cream/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <Logo />
-          <nav className="hidden items-center gap-7 text-sm font-medium text-ink/80 md:flex">
-            <Link to="/designs" className="hover:text-walnut">
+      <header className="sticky top-0 z-40 border-b border-line/60 bg-cream/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-1.5 sm:px-6">
+          <Logo size="lg" />
+          <nav className="hidden items-center gap-7 text-sm font-medium text-ink/85 lg:flex">
+            {links.map((l) => (
+              <a key={l.href} href={l.href} className="border-b-2 border-transparent py-1 hover:border-caramel hover:text-walnut">
+                {l.label}
+              </a>
+            ))}
+            <NavLink to="/designs" className={({ isActive }) => cx('border-b-2 py-1 hover:text-walnut', isActive ? 'border-caramel text-walnut' : 'border-transparent')}>
               {t('nav.designs')}
-            </Link>
-            <a href="/#process" className="hover:text-walnut">
-              {t('landing.processTitle')}
-            </a>
+            </NavLink>
           </nav>
-          <div className="flex items-center gap-2">
-            <div className="hidden sm:block">
-              <LanguageSwitcher />
-            </div>
-            {status === 'signed-in' && profile ? (
-              <ButtonLink to={homePathFor(profile.role)} size="sm">
-                {t('nav.dashboard')}
-              </ButtonLink>
-            ) : (
-              <ButtonLink to="/login" size="sm">
-                {t('auth.signIn')}
-              </ButtonLink>
-            )}
+          <div className="hidden items-center gap-2 sm:flex">
+            <LanguageSwitcher />
+            {account}
           </div>
+          <button onClick={() => setOpen(!open)} className="rounded-xl p-2 text-walnut sm:hidden" aria-label={t('nav.more')} aria-expanded={open}>
+            {open ? <X className="size-6" /> : <Menu className="size-6" />}
+          </button>
         </div>
+        {open && (
+          <div className="space-y-4 border-t border-line bg-cream px-4 py-4 sm:hidden">
+            <nav className="grid gap-1">
+              {links.map((l) => (
+                <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 font-medium hover:bg-beige">
+                  {l.label}
+                </a>
+              ))}
+              <Link to="/designs" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 font-medium hover:bg-beige">
+                {t('nav.designs')}
+              </Link>
+            </nav>
+            <LanguageSwitcher />
+            <div className="flex gap-2">{account}</div>
+          </div>
+        )}
       </header>
+
       <main className="flex-1">
         <Outlet />
       </main>
-      <footer className="wood-grain text-cream/80">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+
+      <footer className="wood text-cream/85">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
           <div>
-            <Logo tone="light" />
-            <p className="mt-3 text-sm">{t('app.tagline')}</p>
+            <div className="inline-flex rounded-2xl bg-cream/95 px-4 py-2">
+              <Logo size="lg" />
+            </div>
+            <p className="mt-3 text-sm italic">{t('app.tagline')}</p>
           </div>
-          <div className="sm:hidden">
-            <LanguageSwitcher tone="dark" />
+          <div>
+            <p className="mb-3 font-semibold text-cream">{t('landing.quickLinks')}</p>
+            <ul className="space-y-1.5 text-sm">
+              {links.map((l) => (
+                <li key={l.href}>
+                  <a href={l.href} className="hover:text-white">
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
-          <p className="text-xs text-cream/50">© {new Date().getFullYear()} WoodCraft Pro</p>
+          <div>
+            <p className="mb-3 font-semibold text-cream">{t('landing.contactUs')}</p>
+            <div className="flex gap-2">
+              {wa && (
+                <a href={wa} target="_blank" rel="noreferrer" className="flex size-10 items-center justify-center rounded-full ring-1 ring-cream/40 hover:bg-white/10" aria-label="WhatsApp">
+                  <MessageCircle className="size-5" />
+                </a>
+              )}
+              {tel && (
+                <a href={tel} className="flex size-10 items-center justify-center rounded-full ring-1 ring-cream/40 hover:bg-white/10" aria-label={t('common.call')}>
+                  <Phone className="size-5" />
+                </a>
+              )}
+              <a href="mailto:prathaps132003@gmail.com" className="flex size-10 items-center justify-center rounded-full ring-1 ring-cream/40 hover:bg-white/10" aria-label="Email">
+                <Mail className="size-5" />
+              </a>
+            </div>
+          </div>
+          <div>
+            <p className="mb-1 font-semibold text-cream">{t('landing.accountTitle')}</p>
+            <p className="mb-3 text-sm">{t('landing.accountBody')}</p>
+            <div className="flex gap-2">
+              <Link to="/login" className="rounded-full px-5 py-2 text-sm font-semibold ring-1 ring-cream/60 hover:bg-white/10">
+                {t('auth.signIn')}
+              </Link>
+              <Link to="/signup" className="rounded-full bg-cream px-5 py-2 text-sm font-semibold text-walnut hover:bg-white">
+                {t('auth.signUp')}
+              </Link>
+            </div>
+          </div>
+        </div>
+        <div className="border-t border-white/15">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 text-xs text-cream/70 sm:px-6">
+            <p>
+              © {new Date().getFullYear()} Triple Dot WoodCraft. {t('landing.rights')}
+            </p>
+            <a href="#home" className="flex size-9 items-center justify-center rounded-full bg-caramel text-white" aria-label="Back to top">
+              <ArrowUp className="size-4" />
+            </a>
+          </div>
         </div>
       </footer>
     </div>
@@ -61,19 +154,20 @@ export function AuthLayout() {
   const { t } = useTranslation();
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
-      <div className="wood-grain relative hidden flex-col justify-between overflow-hidden p-12 lg:flex">
-        <Logo tone="light" />
-        <div>
-          <p className="font-display text-5xl font-semibold leading-tight text-cream">{t('app.tagline')}</p>
-          <p className="mt-4 max-w-md text-cream/70">{t('landing.heroBody')}</p>
+      <div className="relative hidden overflow-hidden lg:block">
+        <img src="/brand/interiors/hero-living.webp" alt="" className="absolute inset-0 size-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-wood/90 via-wood/30 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 p-12">
+          <p className="font-display text-5xl font-semibold leading-tight text-cream">
+            {t('landing.heroTitleA')}
+            <span className="block text-[#e7c49a]">{t('landing.heroTitleB')}</span>
+          </p>
+          <p className="mt-4 max-w-md text-cream/80">{t('landing.heroBody')}</p>
         </div>
-        <div className="pointer-events-none absolute -right-24 bottom-0 h-[70%] w-[55%] rounded-tl-[40%] border-l-[18px] border-t-[18px] border-gold/30" aria-hidden />
       </div>
       <div className="flex flex-col">
         <div className="flex items-center justify-between p-4 sm:p-6">
-          <div className="lg:invisible">
-            <Logo />
-          </div>
+          <Logo />
           <LanguageSwitcher />
         </div>
         <div className="flex flex-1 items-center justify-center px-4 pb-16">

@@ -12,7 +12,7 @@ const allowCleartext = variant !== 'production' && supabaseUrl.startsWith('http:
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: variant === 'production' ? 'WoodCraft Pro' : `WoodCraft Pro (${variant})`,
+  name: variant === 'production' ? 'Triple Dot WoodCraft' : `Triple Dot WoodCraft (${variant})`,
   slug: 'woodcraft-pro',
   owner: 'prathap132003',
   scheme: 'woodcraftpro',
@@ -20,7 +20,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
-  backgroundColor: '#F5F0E8',
+  backgroundColor: '#FBF4EC',
   ios: {
     supportsTablet: true,
     bundleIdentifier: variant === 'production' ? 'com.woodcraftpro.app' : `com.woodcraftpro.app.${variant}`,
@@ -30,7 +30,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     package: variant === 'production' ? 'com.woodcraftpro.app' : `com.woodcraftpro.app.${variant}`,
     versionCode: 1,
     adaptiveIcon: {
-      backgroundColor: '#2D211B',
+      backgroundColor: '#F8EFE6',
       foregroundImage: './assets/android-icon-foreground.png',
       backgroundImage: './assets/android-icon-background.png',
       monochromeImage: './assets/android-icon-monochrome.png',
@@ -45,25 +45,25 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-secure-store',
     [
       'expo-splash-screen',
-      { image: './assets/splash-icon.png', imageWidth: 160, backgroundColor: '#2D211B' },
+      { image: './assets/splash-icon.png', imageWidth: 260, backgroundColor: '#FBF4EC' },
     ],
     [
       'expo-image-picker',
       {
-        photosPermission: 'WoodCraft Pro uses your photos to attach reference and site pictures to projects.',
-        cameraPermission: 'WoodCraft Pro uses the camera to capture site and progress photos.',
+        photosPermission: 'Triple Dot WoodCraft uses your photos to attach reference and site pictures to projects.',
+        cameraPermission: 'Triple Dot WoodCraft uses the camera to capture site and progress photos.',
         microphonePermission: false,
       },
     ],
     [
       'expo-location',
-      { locationWhenInUsePermission: 'WoodCraft Pro saves a site location only when you tap “Use current location”.' },
+      { locationWhenInUsePermission: 'Triple Dot WoodCraft saves a site location only when you tap “Use current location”.' },
     ],
     [
       'expo-audio',
-      { microphonePermission: 'WoodCraft Pro records voice notes that you attach to projects.', recordAudioAndroid: true },
+      { microphonePermission: 'Triple Dot WoodCraft records voice notes that you attach to projects.', recordAudioAndroid: true },
     ],
-    ['expo-notifications', { color: '#B8955A' }],
+    ['expo-notifications', { color: '#B07A4A' }],
     ['expo-build-properties', { android: { usesCleartextTraffic: allowCleartext } }],
   ],
   experiments: { typedRoutes: false },

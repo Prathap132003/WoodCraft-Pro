@@ -14,22 +14,24 @@ import type {
   UserRole,
 } from '@woodcraft/shared-types';
 
-export const APP_NAME = 'WoodCraft Pro';
-export const APP_TAGLINE = 'Crafting Spaces. Creating Excellence.';
+export const APP_NAME = 'Triple Dot WoodCraft';
+export const APP_TAGLINE = 'Crafting Wood. Creating Spaces.';
 export const CURRENCY = 'INR';
 export const DEFAULT_TIMEZONE = 'Asia/Kolkata';
 
+/** Triple Dot WoodCraft palette (cream & walnut, from the brand mockups). */
 export const BRAND_COLORS = {
-  walnut: '#4A2F24',
-  darkWood: '#2D211B',
-  cream: '#F5F0E8',
-  beige: '#E8DCCB',
-  forest: '#304D3C',
-  gold: '#B8955A',
+  walnut: '#5B3A22',
+  darkWood: '#3B2416',
+  cream: '#FBF4EC',
+  beige: '#F3E6D6',
+  forest: '#3F6B4A',
+  gold: '#B8894E',
+  caramel: '#B07A4A',
   white: '#FFFFFF',
-  danger: '#9B2C2C',
-  warning: '#B7791F',
-  success: '#2F6B45',
+  danger: '#A23B2C',
+  warning: '#94621A',
+  success: '#3F6B4A',
 } as const;
 
 export const USER_ROLES: UserRole[] = ['OWNER', 'STAFF', 'CUSTOMER'];

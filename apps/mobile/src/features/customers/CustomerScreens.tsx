@@ -116,7 +116,7 @@ export function CustomerDetailScreen() {
       <QueryView query={customer}>
         {(c) => {
           const tel = telLink(c.phone);
-          const wa = whatsappLink(c.phone, `Hello ${c.full_name}, this is WoodCraft Pro.`);
+          const wa = whatsappLink(c.phone, `Hello ${c.full_name}, this is Triple Dot WoodCraft.`);
           const map = mapsLink(c.site_lat, c.site_lng, c.site_location ?? [c.address_line, c.city].filter(Boolean).join(', '));
           return (
             <>

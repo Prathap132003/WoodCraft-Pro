@@ -1,24 +1,22 @@
 import { Link } from 'react-router';
 import { cx } from './ui';
 
+/** House mark from the shared Triple Dot WoodCraft logo. */
 export function LogoMark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden>
-      <rect width="64" height="64" rx="14" fill="#2D211B" />
-      <path d="M14 46V20l9 18 9-18 9 18 9-18v26" fill="none" stroke="#B8955A" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M14 52h36" stroke="#E8DCCB" strokeWidth="2" strokeLinecap="round" opacity=".6" />
-    </svg>
-  );
+  return <img src="/brand/logo-mark.png" alt="" aria-hidden className={cx('object-contain', className)} />;
 }
 
-export function Logo({ to = '/', tone = 'dark', compact }: { to?: string; tone?: 'dark' | 'light'; compact?: boolean }) {
+/**
+ * The shared Triple Dot WoodCraft logo. `compact` shows only the house mark
+ * (narrow headers); otherwise the full logo with wordmark and tagline.
+ */
+export function Logo({ to = '/', compact, className, size = 'md' }: { to?: string; compact?: boolean; className?: string; size?: 'md' | 'lg' }) {
   return (
-    <Link to={to} className="inline-flex items-center gap-2.5" aria-label="WoodCraft Pro home">
-      <LogoMark className="size-9" />
-      {!compact && (
-        <span className={cx('font-display text-2xl font-semibold leading-none tracking-tight', tone === 'light' ? 'text-cream' : 'text-wood')}>
-          WoodCraft <span className="text-gold">Pro</span>
-        </span>
+    <Link to={to} className={cx('inline-flex items-center', className)} aria-label="Triple Dot WoodCraft – home">
+      {compact ? (
+        <LogoMark className="h-9 w-auto" />
+      ) : (
+        <img src="/brand/logo-full.webp" alt="Triple Dot WoodCraft – Crafting Wood. Creating Spaces." className={cx('w-auto object-contain', size === 'lg' ? 'h-20' : 'h-16')} />
       )}
     </Link>
   );

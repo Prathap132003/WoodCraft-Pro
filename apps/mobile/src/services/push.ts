@@ -30,7 +30,7 @@ export async function registerForPush(): Promise<boolean> {
   try {
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync('default', {
-        name: 'WoodCraft Pro',
+        name: 'Triple Dot WoodCraft',
         importance: Notifications.AndroidImportance.HIGH,
         lightColor: '#B8955A',
       });

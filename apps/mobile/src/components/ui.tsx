@@ -21,7 +21,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { STATUS_TONE, type Tone } from '@woodcraft/shared-constants';
 import { initials } from '@woodcraft/shared-utils';
-import { colors, radius, shadow, space, tones, TOUCH } from '@/theme';
+import { colors, radius, serif, shadow, space, tones, TOUCH } from '@/theme';
 import { useToasts } from '@/store/toast';
 
 export type IconName = keyof typeof Ionicons.glyphMap;
@@ -572,17 +572,17 @@ export function QueryView<T>({
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 28, fontWeight: '700', color: colors.wood, letterSpacing: -0.3 },
-  heading: { fontSize: 20, fontWeight: '700', color: colors.wood },
+  title: { fontSize: 28, fontWeight: '700', color: colors.wood, fontFamily: serif },
+  heading: { fontSize: 20, fontWeight: '700', color: colors.wood, fontFamily: serif },
   subheading: { fontSize: 16, fontWeight: '600', color: colors.ink },
   body: { fontSize: 15, color: colors.ink, lineHeight: 22 },
   caption: { fontSize: 13, color: colors.muted, lineHeight: 19 },
   label: { fontSize: 14, fontWeight: '600', color: colors.ink },
-  eyebrow: { fontSize: 12, fontWeight: '700', color: colors.gold, letterSpacing: 1.2, textTransform: 'uppercase' },
+  eyebrow: { fontSize: 12, fontWeight: '700', color: colors.caramel, letterSpacing: 1.2, textTransform: 'uppercase' },
   screen: { flex: 1, backgroundColor: colors.cream },
   screenContent: { padding: space.lg, paddingBottom: 40 },
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, marginBottom: space.lg },
-  card: { backgroundColor: colors.white, borderRadius: radius.lg, padding: space.lg, borderWidth: 1, borderColor: colors.line, ...shadow },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.lg, borderWidth: 1, borderColor: colors.line, ...shadow },
   sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: space.sm },
   button: {
     minHeight: TOUCH,
@@ -638,7 +638,7 @@ const styles = StyleSheet.create({
   },
   badge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: radius.pill, alignSelf: 'flex-start' },
   progressTrack: { flex: 1, height: 8, borderRadius: 4, backgroundColor: colors.beige, overflow: 'hidden' },
-  progressFill: { height: '100%', borderRadius: 4, backgroundColor: colors.forest },
+  progressFill: { height: '100%', borderRadius: 4, backgroundColor: colors.walnut },
   listItem: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, minHeight: 60 },
   state: { alignItems: 'center', paddingVertical: 40, paddingHorizontal: space.xl },
   stateIcon: { width: 56, height: 56, borderRadius: 16, backgroundColor: colors.goldSoft, alignItems: 'center', justifyContent: 'center', marginBottom: space.md },

@@ -91,7 +91,7 @@ export function MoreScreen() {
       </Card>
       <Button title={t('common.signOut')} variant="secondary" icon="log-out-outline" onPress={confirmSignOut} style={{ marginTop: space.xl }} />
       <T variant="caption" style={{ textAlign: 'center', marginTop: space.lg }}>
-        WoodCraft Pro · {t('mobile.appVersion')} {Constants.expoConfig?.version}
+        Triple Dot WoodCraft · {t('mobile.appVersion')} {Constants.expoConfig?.version}
       </T>
     </Screen>
   );
@@ -344,7 +344,7 @@ export function DesignsScreen() {
                       <Pressable onPress={() => void toggle(d.id)} accessibilityRole="button" accessibilityLabel={t('designs.favourite')} accessibilityState={{ selected: favSet.has(d.id) }} style={{ padding: 10 }}>
                         <Ionicons name={favSet.has(d.id) ? 'heart' : 'heart-outline'} size={24} color={favSet.has(d.id) ? colors.danger : colors.muted} />
                       </Pressable>
-                      <Pressable onPress={() => void Linking.openURL(whatsappShareLink(`${title} – WoodCraft Pro`))} accessibilityRole="button" accessibilityLabel={t('common.share')} style={{ padding: 10 }}>
+                      <Pressable onPress={() => void Linking.openURL(whatsappShareLink(`${title} – Triple Dot WoodCraft`))} accessibilityRole="button" accessibilityLabel={t('common.share')} style={{ padding: 10 }}>
                         <Ionicons name="logo-whatsapp" size={24} color={colors.whatsapp} />
                       </Pressable>
                     </Row>

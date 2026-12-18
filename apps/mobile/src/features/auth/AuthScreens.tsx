@@ -10,20 +10,14 @@ import { services } from '@/services/supabase';
 import { setLanguage } from '@/services/i18n';
 import { Button, Screen, T } from '@/components/ui';
 import { FormInput } from '@/components/form';
-import { colors, radius, space } from '@/theme';
+import { colors, radius, serif, space } from '@/theme';
+import { LOGO_FULL } from '@/components/brand';
 
 function AuthShell({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   const { t, i18n } = useTranslation();
   return (
     <Screen edges={['top', 'bottom']}>
-      <View style={styles.brand}>
-        <Image source={require('../../../assets/icon.png')} style={styles.logo} accessibilityIgnoresInvertColors />
-        <View style={{ flex: 1 }}>
-          <Text style={styles.brandName}>
-            WoodCraft <Text style={{ color: colors.gold }}>Pro</Text>
-          </Text>
-          <T variant="caption">{t('app.tagline')}</T>
-        </View>
+      <View style={styles.langRow}>
         <View style={styles.lang}>
           {(['en', 'ta'] as const).map((l) => (
             <Pressable
@@ -38,7 +32,8 @@ function AuthShell({ title, subtitle, children }: { title: string; subtitle?: st
           ))}
         </View>
       </View>
-      <T variant="title" style={{ marginTop: space.xxl }}>
+      <Image source={LOGO_FULL} style={styles.logo} resizeMode="contain" accessibilityLabel={`Triple Dot WoodCraft – ${t('app.tagline')}`} />
+      <T variant="title" style={{ marginTop: space.lg, fontFamily: serif }}>
         {title}
       </T>
       {subtitle ? (
@@ -237,9 +232,8 @@ export function ForgotPasswordScreen() {
 }
 
 const styles = StyleSheet.create({
-  brand: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.md },
-  logo: { width: 48, height: 48, borderRadius: 12 },
-  brandName: { fontSize: 22, fontWeight: '700', color: colors.wood },
+  langRow: { flexDirection: 'row', justifyContent: 'flex-end' },
+  logo: { width: '100%', height: 170, marginTop: space.sm },
   lang: { flexDirection: 'row', backgroundColor: colors.beige, borderRadius: radius.md, padding: 3 },
   langBtn: { paddingHorizontal: 10, minHeight: 40, justifyContent: 'center', borderRadius: radius.sm },
   link: { color: colors.walnut, fontWeight: '600', fontSize: 15, marginTop: space.xs, paddingVertical: 8 },
