@@ -18,7 +18,12 @@ export function createWoodcraftClient(
   if (/service_role|sb_secret_/.test(anonKey) || decodeRole(anonKey) === 'service_role') {
     throw new Error('Refusing to start: a service-role key must never be shipped in a client app.');
   }
-  return createClient<Database>(url, anonKey, options);
+  return createClient<Database>(normaliseUrl(url), anonKey, options);
+}
+
+/** Accepts the project URL even if the REST endpoint (…/rest/v1/) was pasted by mistake. */
+export function normaliseUrl(url: string): string {
+  return url.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
 }
 
 function decodeRole(key: string): string | null {
