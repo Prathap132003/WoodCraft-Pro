@@ -1,0 +1,47 @@
+{
+  "name": "@woodcraft/web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^5.0.1",
+    "@tanstack/react-query": "^5.62.11",
+    "@woodcraft/business-rules": "workspace:*",
+    "@woodcraft/shared-constants": "workspace:*",
+    "@woodcraft/shared-i18n": "workspace:*",
+    "@woodcraft/shared-services": "workspace:*",
+    "@woodcraft/shared-types": "workspace:*",
+    "@woodcraft/shared-utils": "workspace:*",
+    "@woodcraft/shared-validation": "workspace:*",
+    "gsap": "^3.12.5",
+    "i18next": "^24.2.0",
+    "lucide-react": "^0.469.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-hook-form": "^7.56.0",
+    "react-i18next": "^15.4.0",
+    "react-router": "^7.1.1",
+    "recharts": "^2.15.0",
+    "zustand": "^5.0.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@types/node": "^22.10.5",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "jsdom": "^25.0.1",
+    "tailwindcss": "^4.0.0",
+    "typescript": "~5.7.3",
+    "vite": "^6.0.7",
+    "vitest": "^2.1.8"
+  }
+}

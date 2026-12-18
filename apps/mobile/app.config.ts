@@ -1,0 +1,73 @@
+import type { ConfigContext, ExpoConfig } from 'expo/config';
+
+/**
+ * APP_VARIANT: development | preview | production (set per EAS profile).
+ * EXPO_PUBLIC_SUPABASE_URL / EXPO_PUBLIC_SUPABASE_ANON_KEY are public values
+ * baked into the bundle. Never put a service-role key here.
+ */
+const variant = process.env.APP_VARIANT ?? 'development';
+const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
+// Plain-HTTP backends (a local Supabase on the LAN) are allowed only outside production.
+const allowCleartext = variant !== 'production' && supabaseUrl.startsWith('http://');
+
+export default ({ config }: ConfigContext): ExpoConfig => ({
+  ...config,
+  name: variant === 'production' ? 'WoodCraft Pro' : `WoodCraft Pro (${variant})`,
+  slug: 'woodcraft-pro',
+  scheme: 'woodcraftpro',
+  version: '0.1.0',
+  orientation: 'portrait',
+  icon: './assets/icon.png',
+  userInterfaceStyle: 'light',
+  backgroundColor: '#F5F0E8',
+  ios: {
+    supportsTablet: true,
+    bundleIdentifier: variant === 'production' ? 'com.woodcraftpro.app' : `com.woodcraftpro.app.${variant}`,
+    infoPlist: { ITSAppUsesNonExemptEncryption: false },
+  },
+  android: {
+    package: variant === 'production' ? 'com.woodcraftpro.app' : `com.woodcraftpro.app.${variant}`,
+    versionCode: 1,
+    adaptiveIcon: {
+      backgroundColor: '#2D211B',
+      foregroundImage: './assets/android-icon-foreground.png',
+      backgroundImage: './assets/android-icon-background.png',
+      monochromeImage: './assets/android-icon-monochrome.png',
+    },
+    predictiveBackGestureEnabled: false,
+    // Location is requested only while the app is in use; no background location.
+    blockedPermissions: ['android.permission.ACCESS_BACKGROUND_LOCATION'],
+  },
+  plugins: [
+    'expo-router',
+    'expo-sqlite',
+    'expo-secure-store',
+    [
+      'expo-splash-screen',
+      { image: './assets/splash-icon.png', imageWidth: 160, backgroundColor: '#2D211B' },
+    ],
+    [
+      'expo-image-picker',
+      {
+        photosPermission: 'WoodCraft Pro uses your photos to attach reference and site pictures to projects.',
+        cameraPermission: 'WoodCraft Pro uses the camera to capture site and progress photos.',
+        microphonePermission: false,
+      },
+    ],
+    [
+      'expo-location',
+      { locationWhenInUsePermission: 'WoodCraft Pro saves a site location only when you tap “Use current location”.' },
+    ],
+    [
+      'expo-audio',
+      { microphonePermission: 'WoodCraft Pro records voice notes that you attach to projects.', recordAudioAndroid: true },
+    ],
+    ['expo-notifications', { color: '#B8955A' }],
+    ['expo-build-properties', { android: { usesCleartextTraffic: allowCleartext } }],
+  ],
+  experiments: { typedRoutes: false },
+  extra: {
+    variant,
+    eas: process.env.EAS_PROJECT_ID ? { projectId: process.env.EAS_PROJECT_ID } : undefined,
+  },
+});

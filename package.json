@@ -1,0 +1,26 @@
+{
+  "name": "woodcraft-pro",
+  "private": true,
+  "version": "0.1.0",
+  "description": "WoodCraft Pro – Crafting Spaces. Creating Excellence.",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev:web": "pnpm --filter @woodcraft/web dev",
+    "dev:mobile": "pnpm --filter @woodcraft/mobile start",
+    "build:web": "pnpm --filter @woodcraft/web build",
+    "typecheck": "pnpm -r --parallel typecheck",
+    "test": "pnpm -r --if-present test",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase db reset && supabase test db",
+    "db:types": "supabase gen types typescript --local > packages/shared-types/src/database.generated.ts"
+  },
+  "devDependencies": {
+    "typescript": "~5.7.3",
+    "vitest": "^2.1.8"
+  }
+}

@@ -1,0 +1,56 @@
+/** TanStack Query keys shared by web and mobile so invalidation is consistent. */
+export const queryKeys = {
+  session: ['session'] as const,
+  me: ['me'] as const,
+  business: ['business'] as const,
+  dashboard: ['dashboard'] as const,
+  financials: (months: number) => ['dashboard', 'financials', months] as const,
+  customers: {
+    all: ['customers'] as const,
+    list: (params: object) => ['customers', 'list', params] as const,
+    detail: (id: string) => ['customers', 'detail', id] as const,
+    options: ['customers', 'options'] as const,
+  },
+  enquiries: {
+    all: ['enquiries'] as const,
+    list: (params: object) => ['enquiries', 'list', params] as const,
+    detail: (id: string) => ['enquiries', 'detail', id] as const,
+    recent: ['enquiries', 'recent'] as const,
+  },
+  projects: {
+    all: ['projects'] as const,
+    list: (params: object) => ['projects', 'list', params] as const,
+    detail: (id: string) => ['projects', 'detail', id] as const,
+    updates: (id: string) => ['projects', 'updates', id] as const,
+    milestones: (id: string) => ['projects', 'milestones', id] as const,
+    tasks: (id: string) => ['projects', 'tasks', id] as const,
+    files: (id: string) => ['projects', 'files', id] as const,
+    staff: (id: string) => ['projects', 'staff', id] as const,
+    latestUpdates: ['projects', 'latest-updates'] as const,
+  },
+  measurements: {
+    byProject: (projectId: string) => ['measurements', projectId] as const,
+  },
+  quotations: {
+    all: ['quotations'] as const,
+    list: (params: object) => ['quotations', 'list', params] as const,
+    detail: (id: string) => ['quotations', 'detail', id] as const,
+  },
+  invoices: {
+    all: ['invoices'] as const,
+    list: (params: object) => ['invoices', 'list', params] as const,
+    detail: (id: string) => ['invoices', 'detail', id] as const,
+  },
+  payments: { all: ['payments'] as const },
+  staff: { all: ['staff'] as const, team: ['staff', 'team'] as const },
+  tasks: { mine: ['tasks', 'mine'] as const },
+  appointments: { all: ['appointments'] as const, range: (from: string, to: string) => ['appointments', from, to] as const },
+  notifications: { all: ['notifications'] as const, unread: ['notifications', 'unread'] as const },
+  designs: {
+    all: ['designs'] as const,
+    list: (category?: string) => ['designs', 'list', category ?? 'all'] as const,
+    categories: ['designs', 'categories'] as const,
+    favourites: ['designs', 'favourites'] as const,
+  },
+  materials: { all: ['materials'] as const },
+};
