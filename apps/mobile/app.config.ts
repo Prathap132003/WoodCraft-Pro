@@ -14,6 +14,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: variant === 'production' ? 'WoodCraft Pro' : `WoodCraft Pro (${variant})`,
   slug: 'woodcraft-pro',
+  owner: 'prathap132003',
   scheme: 'woodcraftpro',
   version: '0.1.0',
   orientation: 'portrait',
@@ -68,6 +69,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   experiments: { typedRoutes: false },
   extra: {
     variant,
-    eas: process.env.EAS_PROJECT_ID ? { projectId: process.env.EAS_PROJECT_ID } : undefined,
+    // Expo (EAS) project – used for cloud builds and push notification tokens.
+    eas: { projectId: process.env.EAS_PROJECT_ID ?? 'ec1ef2e9-97aa-4778-9c11-9efaf4bb32d3' },
   },
 });
