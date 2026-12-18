@@ -13,16 +13,17 @@ This is being built in the roadmap order from the master brief. The table shows 
 | 1 | Monorepo, shared packages, Supabase schema, RLS, auth, roles | ✅ Done, tested |
 | 2 | Web design system, owner dashboard, customers, enquiries, projects | ✅ Done, tested in the browser |
 | 2+ | Measurements (web), staff & customer portals, design gallery, notifications, team/roles | ✅ Done (web) |
-| 3 | Expo mobile app (auth, role-based tabs) | ⏳ Next |
+| 3 | Expo SDK 58 mobile app: auth, role-based tabs, camera, voice notes, location, offline sync, push registration | ✅ Done (Android APK via EAS) |
 | 4 | Quotation / invoice / payment **UI** and PDF generation | ⏳ Backend RPCs done and tested; UI pending |
 | 5 | Inventory, suppliers, expenses, appointments UI | ⏳ Backend done (inventory/purchase RPCs tested); UI pending |
-| 6–9 | Push delivery, offline sync, deployment, 3D showroom | ⏳ |
+| 6–9 | Push delivery (Edge Function + FCM), deployment hardening, 3D showroom | ⏳ |
 
 ## Repository layout
 
 ```
 apps/
   web/                  React 19 + Vite + Tailwind 4 + React Router 7 + TanStack Query + Zustand + RHF/Zod
+  mobile/               Expo SDK 58 + Expo Router (src/app), SecureStore session, SQLite offline outbox
 packages/
   shared-types/         Generated Supabase types + domain aliases
   shared-validation/    Zod schemas (error messages are i18n keys)
@@ -165,3 +166,48 @@ npx supabase gen types typescript --local > packages/shared-types/src/database.g
    - `apps/web/vercel.json` provides SPA rewrites and security headers.
 
 Never commit `.env` files. The `.gitignore` excludes them, and only `.env.example` files are tracked.
+
+## Mobile app (Android)
+
+The app lives in `apps/mobile`. It uses the same Supabase project and shared packages as the web app.
+
+**What's in it:**
+- Owner, staff and customer tabs.
+- Camera and gallery photos, compressed before upload.
+- Voice notes.
+- GPS site location, captured only when the user taps the button.
+- WhatsApp share, call and maps links.
+- English/Tamil.
+
+**Offline:** notes, status changes, photos, voice notes, measurements, task updates and material requests are saved to a SQLite outbox on the phone. They sync automatically when the phone is back online.
+- Every queued item has a unique id, so a retry never creates a duplicate.
+- Task updates are checked against the server copy. If someone else changed the task, the update is parked as a conflict instead of overwriting it.
+- Queued items can be reviewed under **More → Pending uploads**.
+
+**Build a downloadable APK (EAS cloud).** The public Supabase URL and publishable key come from `apps/mobile/eas.json`.
+
+```bash
+cd apps/mobile
+```
+
+```bash
+npx eas-cli@latest build -p android --profile preview
+```
+
+The `production` profile builds an `.aab` for the Play Store. Expo stores the signing key, so updates install over the old app. To release an update, raise `android.versionCode` in `app.config.ts` and build again.
+
+**Run on a phone during development.** Use Expo Go (SDK 58) on the same Wi-Fi network:
+
+```bash
+cd apps/mobile
+```
+
+```bash
+cp .env.example .env.local
+```
+
+```bash
+npx expo start
+```
+
+Push notifications are not delivered yet. Phones already register their push token, but sending needs Firebase (FCM) credentials uploaded to EAS, plus the `send-push` Edge Function (phase 6).
