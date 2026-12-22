@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { ArrowUp, Mail, Menu, MessageCircle, Phone, Smartphone, X } from 'lucide-react';
 import { telLink, whatsappLink } from '@woodcraft/shared-utils';
@@ -13,6 +13,17 @@ export function PublicLayout() {
   const { t } = useTranslation();
   const { status, profile } = useAuth();
   const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  const isHome = pathname === '/';
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  // On the home page the header floats transparently over the full-screen hero.
+  const overlay = isHome && !scrolled && !open;
   const links = [
     { href: '/#home', label: t('landing.nav.home') },
     { href: '/#about', label: t('landing.nav.about') },
@@ -30,7 +41,13 @@ export function PublicLayout() {
       </Link>
     ) : (
       <>
-        <Link to="/login" className="rounded-full border border-walnut/60 px-5 py-2 text-sm font-semibold text-walnut hover:bg-beige">
+        <Link
+          to="/login"
+          className={cx(
+            'rounded-full border px-5 py-2 text-sm font-semibold transition',
+            overlay ? 'border-cream/60 text-cream hover:bg-white/10' : 'border-walnut/60 text-walnut hover:bg-beige',
+          )}
+        >
           {t('auth.signIn')}
         </Link>
         <Link to="/signup" className="rounded-full bg-walnut px-5 py-2 text-sm font-semibold text-cream hover:bg-wood">
@@ -41,27 +58,41 @@ export function PublicLayout() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-40 border-b border-line/60 bg-cream/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-1.5 sm:px-6">
-          <Logo size="lg" />
-          <nav className="hidden items-center gap-7 text-sm font-medium text-ink/85 lg:flex">
+      <header
+        className={cx(
+          'top-0 z-40 transition-all duration-500',
+          isHome ? 'fixed inset-x-0' : 'sticky',
+          overlay ? 'border-b border-transparent bg-transparent' : 'border-b border-line/60 bg-cream/90 shadow-sm backdrop-blur-md',
+        )}
+      >
+        <div className={cx('mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 transition-all duration-500 sm:px-6', overlay ? 'py-4' : 'py-1.5')}>
+          <span className={cx('rounded-2xl transition-all duration-500', overlay && 'bg-cream/90 px-2 shadow-lg')}>
+            <Logo size={overlay ? 'md' : 'lg'} />
+          </span>
+          <nav className={cx('hidden items-center gap-7 text-sm font-medium lg:flex', overlay ? 'text-cream/90' : 'text-ink/85')}>
             {links.map((l) => (
-              <a key={l.href} href={l.href} className="border-b-2 border-transparent py-1 hover:border-caramel hover:text-walnut">
+              <a key={l.href} href={l.href} className={cx('border-b-2 border-transparent py-1 hover:border-caramel', overlay ? 'hover:text-white' : 'hover:text-walnut')}>
                 {l.label}
               </a>
             ))}
-            <NavLink to="/designs" className={({ isActive }) => cx('border-b-2 py-1 hover:text-walnut', isActive ? 'border-caramel text-walnut' : 'border-transparent')}>
+            <NavLink to="/designs" className={({ isActive }) => cx('border-b-2 py-1', overlay ? 'hover:text-white' : 'hover:text-walnut', isActive ? 'border-caramel text-walnut' : 'border-transparent')}>
               {t('nav.designs')}
             </NavLink>
           </nav>
           <div className="hidden items-center gap-2 sm:flex">
-            <Link to="/install" className="inline-flex items-center gap-1.5 rounded-full border border-caramel/60 bg-gold-soft px-4 py-2 text-sm font-semibold text-walnut hover:bg-beige">
+            <Link
+              to="/install"
+              className={cx(
+                'inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold transition',
+                overlay ? 'border-cream/40 bg-white/10 text-cream backdrop-blur hover:bg-white/20' : 'border-caramel/60 bg-gold-soft text-walnut hover:bg-beige',
+              )}
+            >
               <Smartphone className="size-4" /> {t('install.cta')}
             </Link>
-            <LanguageSwitcher />
+            <LanguageSwitcher tone={overlay ? 'dark' : 'light'} />
             {account}
           </div>
-          <button onClick={() => setOpen(!open)} className="rounded-xl p-2 text-walnut sm:hidden" aria-label={t('nav.more')} aria-expanded={open}>
+          <button onClick={() => setOpen(!open)} className={cx('rounded-xl p-2 sm:hidden', overlay ? 'text-cream' : 'text-walnut')} aria-label={t('nav.more')} aria-expanded={open}>
             {open ? <X className="size-6" /> : <Menu className="size-6" />}
           </button>
         </div>
