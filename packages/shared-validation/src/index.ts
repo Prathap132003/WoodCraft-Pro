@@ -400,6 +400,30 @@ export const materialRequestSchema = z.object({
   notes: optionalText(1000),
 });
 
+// ---------------------------------------------------------------------
+// Design gallery (owner)
+// ---------------------------------------------------------------------
+export const designSchema = z
+  .object({
+    category_id: uuid,
+    title: requiredText(2, 160),
+    title_ta: optionalText(160),
+    description: optionalText(2000),
+    description_ta: optionalText(2000),
+    dimensions: optionalText(120),
+    material_info: optionalText(300),
+    price_estimate_min: optionalMoney,
+    price_estimate_max: optionalMoney,
+    is_published: z.boolean().default(true),
+    image_paths: z.array(z.string()).max(12, M.max).default([]),
+  })
+  .refine((v) => v.price_estimate_min == null || v.price_estimate_max == null || v.price_estimate_max >= v.price_estimate_min, {
+    message: M.dateOrder,
+    path: ['price_estimate_max'],
+  });
+
+export type DesignValues = z.output<typeof designSchema>;
+
 export type LoginInput = z.infer<typeof loginSchema>;
 export type SignupInput = z.input<typeof signupSchema>;
 export type CustomerInput = z.input<typeof customerSchema>;

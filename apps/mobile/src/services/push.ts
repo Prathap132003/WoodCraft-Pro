@@ -52,21 +52,32 @@ export async function registerForPush(): Promise<boolean> {
   }
 }
 
-/** Opens the related screen when the user taps a notification. */
-export function usePushNavigation() {
+/**
+ * Opens the related screen when the user taps a notification. Waits until
+ * the user is signed in (the app may be cold-started by the tap) and never
+ * lets a bad payload crash the app.
+ */
+export function usePushNavigation(ready: boolean) {
   const router = useRouter();
+  const lastResponse = Notifications.useLastNotificationResponse();
   useEffect(() => {
-    const open = (data: Record<string, unknown> | undefined) => {
-      if (!data) return;
-      if (typeof data.project_id === 'string') router.push(`/projects/${data.project_id}`);
-      else if (typeof data.enquiry_id === 'string') router.push(`/enquiries/${data.enquiry_id}`);
-      else router.push('/notifications');
-    };
-    const sub = Notifications.addNotificationResponseReceivedListener((r) => open(r.notification.request.content.data));
+    if (!ready || !lastResponse) return;
+    const data = (lastResponse.notification.request.content.data ?? {}) as Record<string, unknown>;
+    const id = setTimeout(() => {
+      try {
+        if (typeof data.project_id === 'string') router.push(`/projects/${data.project_id}`);
+        else if (typeof data.enquiry_id === 'string') router.push(`/enquiries/${data.enquiry_id}`);
+        else router.push('/notifications');
+      } catch (e) {
+        console.warn('Notification navigation failed', e);
+      }
+      void Notifications.clearLastNotificationResponseAsync?.();
+    }, 300);
+    return () => clearTimeout(id);
+  }, [ready, lastResponse, router]);
+
+  useEffect(() => {
     const tokenSub = Notifications.addPushTokenListener(() => void registerForPush());
-    return () => {
-      sub.remove();
-      tokenSub.remove();
-    };
-  }, [router]);
+    return () => tokenSub.remove();
+  }, []);
 }

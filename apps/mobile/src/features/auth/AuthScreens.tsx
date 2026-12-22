@@ -13,6 +13,15 @@ import { FormInput } from '@/components/form';
 import { colors, radius, serif, space } from '@/theme';
 import { LOGO_FULL } from '@/components/brand';
 
+/** Phone OTP needs an SMS provider in Supabase Auth; enable with EXPO_PUBLIC_PHONE_OTP=true. */
+const PHONE_OTP_ENABLED = process.env.EXPO_PUBLIC_PHONE_OTP === 'true';
+
+/** Friendly message for Supabase's "Unsupported phone provider" (no SMS provider configured). */
+function otpError(e: unknown, t: (k: string) => string) {
+  const msg = toAppError(e).message;
+  return /phone provider|sms/i.test(msg) ? t('auth.otpUnavailable') : msg;
+}
+
 function AuthShell({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   const { t, i18n } = useTranslation();
   return (
@@ -89,7 +98,9 @@ export function LoginScreen() {
       ) : (
         <OtpForm />
       )}
-      <Button title={mode === 'email' ? t('auth.useOtp') : t('auth.signIn')} variant="ghost" onPress={() => setMode(mode === 'email' ? 'otp' : 'email')} style={{ marginTop: space.sm }} />
+      {PHONE_OTP_ENABLED && (
+        <Button title={mode === 'email' ? t('auth.useOtp') : t('auth.signIn')} variant="ghost" onPress={() => setMode(mode === 'email' ? 'otp' : 'email')} style={{ marginTop: space.sm }} />
+      )}
       <View style={styles.footer}>
         <T variant="caption">{t('auth.noAccount')} </T>
         <Link href="/signup" style={[styles.link, { marginTop: 0 }]}>
@@ -123,7 +134,7 @@ function OtpForm() {
               verify.setValue('phone', v.phone);
               setSentTo(v.phone);
             } catch (e) {
-              setError(toAppError(e).message);
+              setError(otpError(e, t));
             }
           })}
         />
@@ -145,7 +156,7 @@ function OtpForm() {
           try {
             await services.auth.verifyPhoneOtp(v.phone, v.token);
           } catch (e) {
-            setError(toAppError(e).message);
+            setError(otpError(e, t));
           }
         })}
       />

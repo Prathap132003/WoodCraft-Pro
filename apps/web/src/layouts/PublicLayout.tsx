@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { ArrowUp, Mail, Menu, MessageCircle, Phone, X } from 'lucide-react';
+import { ArrowUp, Mail, Menu, MessageCircle, Phone, Smartphone, X } from 'lucide-react';
 import { telLink, whatsappLink } from '@woodcraft/shared-utils';
 import { Logo } from '@/components/Logo';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -55,6 +55,9 @@ export function PublicLayout() {
             </NavLink>
           </nav>
           <div className="hidden items-center gap-2 sm:flex">
+            <Link to="/install" className="inline-flex items-center gap-1.5 rounded-full border border-caramel/60 bg-gold-soft px-4 py-2 text-sm font-semibold text-walnut hover:bg-beige">
+              <Smartphone className="size-4" /> {t('install.cta')}
+            </Link>
             <LanguageSwitcher />
             {account}
           </div>
@@ -74,6 +77,9 @@ export function PublicLayout() {
                 {t('nav.designs')}
               </Link>
             </nav>
+            <Link to="/install" onClick={() => setOpen(false)} className="flex items-center justify-center gap-2 rounded-full bg-gold-soft px-4 py-2.5 font-semibold text-walnut">
+              <Smartphone className="size-4" /> {t('install.cta')}
+            </Link>
             <LanguageSwitcher />
             <div className="flex gap-2">{account}</div>
           </div>
@@ -91,6 +97,9 @@ export function PublicLayout() {
               <Logo size="lg" />
             </div>
             <p className="mt-3 text-sm italic">{t('app.tagline')}</p>
+            <Link to="/install" className="mt-4 inline-flex items-center gap-2 rounded-full bg-cream px-4 py-2 text-sm font-semibold text-walnut hover:bg-white">
+              <Smartphone className="size-4" /> {t('install.cta')}
+            </Link>
           </div>
           <div>
             <p className="mb-3 font-semibold text-cream">{t('landing.quickLinks')}</p>

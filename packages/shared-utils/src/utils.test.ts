@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatINR, formatLength, normalisePhone, safeFileName, whatsappLink } from './index';
+import { formatINR, formatLength, normalisePhone, safeFileName, timeAgo, whatsappLink } from './index';
 
 describe('formatting', () => {
   it('uses Indian digit grouping', () => {
@@ -31,5 +31,24 @@ describe('contact links', () => {
 describe('storage names', () => {
   it('sanitises file names', () => {
     expect(safeFileName('My Kitchen Photo (1).JPG')).toBe('my-kitchen-photo-1.jpg');
+  });
+});
+
+describe('timeAgo', () => {
+  const now = new Date('2026-12-22T10:00:00Z');
+  it('works without Intl.RelativeTimeFormat (Hermes on Android)', () => {
+    const original = Intl.RelativeTimeFormat;
+    // @ts-expect-error simulate an engine without RelativeTimeFormat
+    delete Intl.RelativeTimeFormat;
+    try {
+      expect(timeAgo('2026-12-22T07:00:00Z', 'en', now)).toBe('3 h ago');
+      expect(timeAgo('2026-12-20T10:00:00Z', 'ta', now)).toBe('2 நாள் முன்');
+      expect(timeAgo('2026-12-22T09:59:58Z', 'en', now)).toBe('just now');
+    } finally {
+      (Intl as { RelativeTimeFormat: typeof original }).RelativeTimeFormat = original;
+    }
+  });
+  it('uses Intl when available', () => {
+    expect(timeAgo('2026-12-22T07:00:00Z', 'en', now)).toBe('3 hours ago');
   });
 });

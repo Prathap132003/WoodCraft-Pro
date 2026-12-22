@@ -18,6 +18,14 @@ import { Button, Input } from '@/components/ui';
 import { toast } from '@/stores/toast';
 import { useAuth } from '@/stores/auth';
 
+/** Phone OTP needs an SMS provider in Supabase Auth; enable with VITE_PHONE_OTP=true. */
+const PHONE_OTP_ENABLED = import.meta.env.VITE_PHONE_OTP === 'true';
+
+function otpError(e: unknown, t: (k: string) => string) {
+  const msg = toAppError(e).message;
+  return /phone provider|sms/i.test(msg) ? t('auth.otpUnavailable') : msg;
+}
+
 function AuthHeading({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <div className="mb-8">
@@ -81,9 +89,11 @@ export function LoginPage() {
       ) : (
         <PhoneOtpForm />
       )}
-      <button onClick={() => setMode(mode === 'email' ? 'otp' : 'email')} className="mt-4 w-full text-center text-sm text-walnut hover:underline">
-        {mode === 'email' ? t('auth.useOtp') : t('auth.signIn')}
-      </button>
+      {PHONE_OTP_ENABLED && (
+        <button onClick={() => setMode(mode === 'email' ? 'otp' : 'email')} className="mt-4 w-full text-center text-sm text-walnut hover:underline">
+          {mode === 'email' ? t('auth.useOtp') : t('auth.signIn')}
+        </button>
+      )}
       <p className="mt-8 text-center text-sm text-muted">
         {t('auth.noAccount')}{' '}
         <Link to="/signup" className="font-semibold text-walnut hover:underline">
@@ -114,7 +124,7 @@ function PhoneOtpForm() {
             verify.setValue('phone', v.phone);
             setSentTo(v.phone);
           } catch (e) {
-            setFormError(toAppError(e).message);
+            setFormError(otpError(e, t));
           }
         })}
       >
@@ -135,7 +145,7 @@ function PhoneOtpForm() {
         try {
           await services.auth.verifyPhoneOtp(v.phone, v.token);
         } catch (e) {
-          setFormError(toAppError(e).message);
+          setFormError(otpError(e, t));
         }
       })}
     >

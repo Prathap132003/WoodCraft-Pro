@@ -1,8 +1,7 @@
-import { Redirect } from 'expo-router';
-import { homeFor, useAuth } from '@/store/auth';
+import { View } from 'react-native';
+import { colors } from '@/theme';
 
-/** Role-based landing: OWNER → /owner, STAFF → /staff, CUSTOMER → /customer. */
+/** Placeholder while the root layout sends the user to their role's home. */
 export default function Index() {
-  const role = useAuth((s) => s.profile?.role);
-  return <Redirect href={homeFor(role)} />;
+  return <View style={{ flex: 1, backgroundColor: colors.cream }} />;
 }

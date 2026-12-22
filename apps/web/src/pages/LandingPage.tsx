@@ -6,12 +6,14 @@ import {
   Armchair,
   ArrowRight,
   DoorClosed,
+  Download,
   Gem,
   Hammer,
   Headphones,
   Home,
   Lightbulb,
   PencilRuler,
+  Smartphone,
   Sofa,
   UtensilsCrossed,
 } from 'lucide-react';
@@ -156,6 +158,22 @@ export function LandingPage() {
           ))}
         </ol>
         <p className="mx-auto mt-12 max-w-2xl text-center text-muted">{t('landing.aboutBody')}</p>
+      </section>
+
+      {/* App download */}
+      <section className="mx-auto max-w-7xl px-4 pb-10 sm:px-6">
+        <div className="card flex flex-col items-start gap-5 p-7 sm:flex-row sm:items-center sm:p-9">
+          <span className="icon-badge size-16 shrink-0">
+            <Smartphone className="size-8" />
+          </span>
+          <div className="flex-1">
+            <h2 className="font-display text-2xl font-bold text-wood">{t('install.title')}</h2>
+            <p className="mt-1 text-muted">{t('install.body')}</p>
+          </div>
+          <Link to="/install" className="inline-flex h-12 items-center gap-2 rounded-full bg-walnut px-6 font-semibold text-cream hover:bg-wood">
+            <Download className="size-5" /> {t('install.cta')}
+          </Link>
+        </div>
       </section>
 
       {/* CTA */}

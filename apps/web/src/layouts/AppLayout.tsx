@@ -1,5 +1,5 @@
 import { useEffect, useState, type ComponentType, type FormEvent } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -7,6 +7,8 @@ import {
   Briefcase,
   ClipboardList,
   FileText,
+  Globe,
+  Images,
   Home,
   LayoutDashboard,
   LogOut,
@@ -16,6 +18,7 @@ import {
   Palette,
   Search,
   Settings,
+  Smartphone,
   Users,
   UsersRound,
   X,
@@ -46,6 +49,7 @@ function navFor(role: UserRole): NavItem[] {
         { to: '/owner/projects', label: 'nav.projects', icon: Briefcase, mobile: true },
         { to: '/owner/enquiries', label: 'nav.enquiries', icon: MessageSquareText, mobile: true },
         { to: '/owner/team', label: 'nav.staff', icon: UsersRound },
+        { to: '/owner/gallery', label: 'gallery.manage', icon: Images },
         { to: '/designs', label: 'nav.designs', icon: Palette },
         { to: '/settings', label: 'nav.settings', icon: Settings },
       ];
@@ -165,6 +169,20 @@ export function AppLayout() {
       </div>
       {nav}
       <div className="mt-6 space-y-4 border-t border-white/15 pt-5">
+        <Link
+          to="/"
+          onClick={() => setDrawer(false)}
+          className="flex w-full items-center gap-3.5 rounded-xl px-4 py-2.5 text-[15px] text-cream/85 hover:bg-white/10 hover:text-white"
+        >
+          <Globe className="size-5" /> {t('brand.visitWebsite')}
+        </Link>
+        <Link
+          to="/install"
+          onClick={() => setDrawer(false)}
+          className="flex w-full items-center gap-3.5 rounded-xl px-4 py-2.5 text-[15px] text-cream/85 hover:bg-white/10 hover:text-white"
+        >
+          <Smartphone className="size-5" /> {t('install.cta')}
+        </Link>
         <LanguageSwitcher tone="dark" />
         <button
           onClick={() => void doSignOut()}
@@ -200,7 +218,7 @@ export function AppLayout() {
             <Menu className="size-6" />
           </button>
           <div className="lg:hidden">
-            <Logo compact />
+            <Logo className="[&_img]:h-11" />
           </div>
           {profile.role !== 'CUSTOMER' ? <HeaderSearch /> : <div className="flex-1" />}
           <div className="ml-auto flex items-center gap-2 sm:gap-3">

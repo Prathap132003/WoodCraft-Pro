@@ -48,10 +48,35 @@ export function formatDateTime(value: string | Date | null | undefined, lang = '
   });
 }
 
-/** "3 hours ago" style label. */
+const RELATIVE_FALLBACK: Record<string, Record<string, [string, string]>> = {
+  // unit: [past "N units ago", future "in N units"]
+  en: {
+    year: ['{n} yr ago', 'in {n} yr'],
+    month: ['{n} mo ago', 'in {n} mo'],
+    week: ['{n} wk ago', 'in {n} wk'],
+    day: ['{n} d ago', 'in {n} d'],
+    hour: ['{n} h ago', 'in {n} h'],
+    minute: ['{n} min ago', 'in {n} min'],
+    second: ['just now', 'just now'],
+  },
+  ta: {
+    year: ['{n} ஆண்டு முன்', '{n} ஆண்டில்'],
+    month: ['{n} மாதம் முன்', '{n} மாதத்தில்'],
+    week: ['{n} வாரம் முன்', '{n} வாரத்தில்'],
+    day: ['{n} நாள் முன்', '{n} நாளில்'],
+    hour: ['{n} மணி முன்', '{n} மணியில்'],
+    minute: ['{n} நிமி முன்', '{n} நிமியில்'],
+    second: ['இப்போது', 'இப்போது'],
+  },
+};
+
+/**
+ * "3 hours ago" style label. Uses Intl.RelativeTimeFormat when present;
+ * Hermes (React Native) does not provide it, so fall back to fixed strings.
+ */
 export function timeAgo(value: string | Date, lang = 'en', now = new Date()): string {
   const diffSec = Math.round((new Date(value).getTime() - now.getTime()) / 1000);
-  const rtf = new Intl.RelativeTimeFormat(localeFor(lang), { numeric: 'auto' });
+  if (!Number.isFinite(diffSec)) return '—';
   const steps: [Intl.RelativeTimeFormatUnit, number][] = [
     ['year', 31536000],
     ['month', 2592000],
@@ -60,10 +85,26 @@ export function timeAgo(value: string | Date, lang = 'en', now = new Date()): st
     ['hour', 3600],
     ['minute', 60],
   ];
-  for (const [unit, secs] of steps) {
-    if (Math.abs(diffSec) >= secs) return rtf.format(Math.round(diffSec / secs), unit);
+  let unit: Intl.RelativeTimeFormatUnit = 'second';
+  let amount = diffSec;
+  for (const [u, secs] of steps) {
+    if (Math.abs(diffSec) >= secs) {
+      unit = u;
+      amount = Math.round(diffSec / secs);
+      break;
+    }
   }
-  return rtf.format(diffSec, 'second');
+  const RTF = (Intl as { RelativeTimeFormat?: typeof Intl.RelativeTimeFormat }).RelativeTimeFormat;
+  if (typeof RTF === 'function') {
+    try {
+      return new RTF(localeFor(lang), { numeric: 'auto' }).format(amount, unit);
+    } catch {
+      /* fall through */
+    }
+  }
+  const table = RELATIVE_FALLBACK[lang === 'ta' ? 'ta' : 'en']!;
+  const [past, future] = table[unit] ?? table.second!;
+  return (amount <= 0 ? past : future).replace('{n}', String(Math.abs(amount)));
 }
 
 /** Local ISO date (YYYY-MM-DD) without UTC shifting. */

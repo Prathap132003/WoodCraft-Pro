@@ -34,6 +34,8 @@ const settings = () => import('@/features/settings/SettingsPages');
 const SettingsPage = lazy(() => settings().then((m) => ({ default: m.SettingsPage })));
 const TeamPage = lazy(() => settings().then((m) => ({ default: m.TeamPage })));
 const NotificationsPage = lazy(() => settings().then((m) => ({ default: m.NotificationsPage })));
+const GalleryAdminPage = lazy(() => import('@/features/gallery/GalleryAdminPage').then((m) => ({ default: m.GalleryAdminPage })));
+const InstallPage = lazy(() => import('@/pages/InstallPage').then((m) => ({ default: m.InstallPage })));
 const SearchPage = lazy(() => import('@/pages/SearchPage').then((m) => ({ default: m.SearchPage })));
 
 const S = ({ children }: { children: ReactNode }) => <Suspense fallback={<FullPageLoader />}>{children}</Suspense>;
@@ -46,6 +48,7 @@ export function AppRouter() {
           <Route element={<PublicLayout />}>
             <Route index element={<LandingPage />} />
             <Route path="designs" element={<DesignsPage />} />
+            <Route path="install" element={<InstallPage />} />
           </Route>
 
           <Route element={<AuthLayout />}>
@@ -69,6 +72,7 @@ export function AppRouter() {
             <Route path="projects/:id" element={<ProjectDetailPage mode="owner" />} />
             <Route path="projects/:id/edit" element={<ProjectFormPage />} />
             <Route path="team" element={<TeamPage />} />
+            <Route path="gallery" element={<GalleryAdminPage />} />
           </Route>
 
           <Route path="staff" element={<RequireRole roles={['STAFF']}><AppLayout /></RequireRole>}>

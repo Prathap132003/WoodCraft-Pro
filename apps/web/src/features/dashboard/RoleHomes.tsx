@@ -150,16 +150,16 @@ export function CustomerHome() {
 
   return (
     <div className="space-y-6 animate-in">
-      <section className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
+      <section className="grid gap-4 xl:grid-cols-[1.4fr_1fr] [&>*]:min-w-0">
         {/* Welcome banner */}
         <div className="wood relative overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-soft)]">
           <img src="/brand/interiors/cust-hero.webp" alt="" className="absolute inset-y-0 right-0 hidden h-full w-1/2 object-cover sm:block" />
           <div className="absolute inset-0 hidden bg-gradient-to-r from-[#4a2c19] via-[#4a2c19]/85 to-transparent sm:block" />
-          <div className="relative p-7 sm:max-w-[62%] sm:p-9">
-            <h1 className="font-display text-3xl font-bold text-cream sm:text-4xl">{t('customerHome.welcome', { name: profile.full_name.split(' ')[0] })}</h1>
+          <div className="relative p-6 sm:max-w-[62%] sm:p-9">
+            <h1 className="break-words font-display text-[1.7rem] font-bold leading-tight text-cream sm:text-4xl">{t('customerHome.welcome', { name: profile.full_name.split(' ')[0] })}</h1>
             <p className="mt-2 text-cream/80">{t('customerHome.heroSub')}</p>
             <div className="mt-6 flex flex-wrap gap-2">
-              <Link to="/customer/enquiries?new=1" className="inline-flex items-center gap-2 rounded-full bg-cream px-5 py-2.5 text-sm font-semibold text-walnut shadow-sm hover:bg-white">
+              <Link to="/customer/enquiries?new=1" className="inline-flex max-w-full items-center gap-2 rounded-full bg-cream px-5 py-2.5 text-left text-sm font-semibold text-walnut shadow-sm hover:bg-white">
                 <Plus className="size-4" /> {t('customerHome.startEnquiry')} <ArrowRight className="size-4" />
               </Link>
               <Link to="/designs" className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium text-cream ring-1 ring-cream/40 hover:bg-white/10">
@@ -169,14 +169,14 @@ export function CustomerHome() {
           </div>
         </div>
         {/* Count tiles */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 [&>*]:min-w-0">
           {tiles.map((tile) => {
             const inner = (
               <div className="card flex h-full flex-col items-center justify-center gap-2 p-4 text-center transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]">
                 <span className="icon-badge-soft size-12">
                   <tile.icon className="size-5" />
                 </span>
-                <p className="text-sm text-muted">{tile.label}</p>
+                <p className="line-clamp-2 text-sm text-muted">{tile.label}</p>
                 <p className="text-3xl font-bold tabular-nums text-wood">{tile.value ?? '–'}</p>
               </div>
             );
@@ -193,7 +193,7 @@ export function CustomerHome() {
         </div>
       </section>
 
-      <section className="grid gap-6 xl:grid-cols-[1.4fr_1fr_0.8fr]">
+      <section className="grid gap-6 xl:grid-cols-[1.4fr_1fr_0.8fr] [&>*]:min-w-0">
         <Card id="my-projects" className="p-5">
           <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-wood">
             <FolderOpen className="size-5" /> {t('nav.myProjects')}

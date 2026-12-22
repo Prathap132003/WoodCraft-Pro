@@ -215,28 +215,21 @@ export function CustomerHome() {
     <Screen onRefresh={() => void Promise.all([projects.refetch(), quotations.refetch()])} refreshing={projects.isRefetching}>
       <BrandHeader />
 
+      {/* Welcome: photo banner on top, text and actions below (fits narrow phones and long Tamil text) */}
       <WoodCard>
-        <View style={{ flexDirection: 'row' }}>
-          <View style={{ flex: 1.2, padding: space.xl, paddingRight: space.sm }}>
-            <Text style={brandStyles.heroTitle}>{welcome}</Text>
-            <Text style={brandStyles.heroName} numberOfLines={1}>
-              {me.full_name.split(' ')[0]}
-            </Text>
-            <Text style={brandStyles.heroBody}>{t('customerHome.subtitle')}</Text>
-          </View>
-          <Image source={INTERIORS.customerHero} style={styles.custHeroImg} resizeMode="cover" />
+        <View style={styles.custHeroImgWrap}>
+          <Image source={INTERIORS.living} style={StyleSheet.absoluteFill} resizeMode="cover" />
+          <View style={styles.custHeroShade} />
         </View>
-        <View style={{ paddingHorizontal: space.xl, paddingBottom: space.xl, gap: space.sm }}>
-          <PillButton title={t('customerHome.startEnquiry')} icon="add" trailing onPress={() => router.push('/enquiries/new')} />
-          <View style={{ flexDirection: 'row', gap: space.sm }}>
-            <View style={{ flex: 1 }}>
-              <PillButton title={t('nav.designs')} icon="color-palette-outline" variant="outline" onPress={() => router.push('/customer/designs')} />
-            </View>
-            {wa ? (
-              <View style={{ flex: 1 }}>
-                <PillButton title={t('customerHome.contactUs')} icon="logo-whatsapp" variant="whatsapp" onPress={() => void Linking.openURL(wa)} />
-              </View>
-            ) : null}
+        <View style={{ padding: space.xl, paddingTop: space.lg, gap: space.sm }}>
+          <Text style={brandStyles.heroTitle} numberOfLines={2}>
+            {welcome} <Text style={{ color: '#E7C49A' }}>{me.full_name.split(' ')[0]}</Text>
+          </Text>
+          <Text style={[brandStyles.heroBody, { marginTop: 0 }]}>{t('customerHome.subtitle')}</Text>
+          <View style={{ marginTop: space.sm, gap: space.sm }}>
+            <PillButton title={t('customerHome.startEnquiry')} icon="add" trailing onPress={() => router.push('/enquiries/new')} />
+            <PillButton title={t('nav.designs')} icon="color-palette-outline" variant="outline" onPress={() => router.push('/customer/designs')} />
+            {wa ? <PillButton title={t('customerHome.contactUs')} icon="logo-whatsapp" variant="whatsapp" onPress={() => void Linking.openURL(wa)} /> : null}
           </View>
         </View>
       </WoodCard>
@@ -314,5 +307,6 @@ const styles = StyleSheet.create({
   tileHint: { fontSize: 12, color: colors.muted, marginTop: 2 },
   tileArrow: { position: 'absolute', right: 8, bottom: 8, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.walnut, alignItems: 'center', justifyContent: 'center' },
   promoImg: { flex: 1, borderTopLeftRadius: 80 },
-  custHeroImg: { flex: 0.9, minHeight: 200, borderTopLeftRadius: 120, borderBottomLeftRadius: 120 },
+  custHeroImgWrap: { height: 150, overflow: 'hidden', borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl },
+  custHeroShade: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(59,36,22,0.15)' },
 });

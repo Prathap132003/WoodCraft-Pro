@@ -1,6 +1,6 @@
 import '@/services/polyfills';
 import { useEffect } from 'react';
-import { Stack } from 'expo-router';
+import { Stack, useRouter, useSegments, type ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
@@ -9,8 +9,8 @@ import { View } from 'react-native';
 import { AppError, queryKeys } from '@woodcraft/shared-services';
 import { i18n } from '@/services/i18n';
 import { isConfigured } from '@/services/supabase';
-import { useAuth } from '@/store/auth';
-import { Toaster, EmptyState, Screen } from '@/components/ui';
+import { homeFor, useAuth } from '@/store/auth';
+import { Button, Toaster, EmptyState, Screen } from '@/components/ui';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { setSyncListener, startSyncLoop } from '@/offline/sync';
 import { registerForPush, usePushNavigation } from '@/services/push';
@@ -31,7 +31,9 @@ function RootNavigator() {
   const { t } = useTranslation();
   const { status, profile, init } = useAuth();
   const qc = useQueryClient();
-  usePushNavigation();
+  const router = useRouter();
+  const segments = useSegments();
+  usePushNavigation(status === 'signed-in');
 
   useEffect(() => init(), [init]);
   useEffect(() => {
@@ -51,6 +53,20 @@ function RootNavigator() {
     void registerForPush();
     return startSyncLoop(profile.id);
   }, [profile, qc]);
+
+  // Explicit role-based routing after sign-in / sign-out. Relying only on the
+  // protected-route guards could leave an empty screen while the stack swaps.
+  const inAuth = segments[0] === '(auth)';
+  const segs = segments as string[];
+  const atRoot = segs.length === 0 || (segs.length === 1 && segs[0] === 'index');
+  useEffect(() => {
+    if (!isConfigured || status === 'loading') return;
+    const id = setTimeout(() => {
+      if (status === 'signed-in' && profile && (inAuth || atRoot)) router.replace(homeFor(profile.role));
+      else if (status === 'signed-out' && !inAuth) router.replace('/login');
+    }, 0);
+    return () => clearTimeout(id);
+  }, [status, profile, inAuth, atRoot, router]);
 
   if (!isConfigured) {
     return (
@@ -107,6 +123,16 @@ function RootNavigator() {
       </Stack>
       {signedIn && <OfflineBanner />}
     </>
+  );
+}
+
+/** Shown instead of closing the app if a screen throws. */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  return (
+    <Screen edges={['top', 'bottom']}>
+      <EmptyState icon="warning-outline" title="Something went wrong" body={error.message} />
+      <Button title="Try again" onPress={() => void retry()} />
+    </Screen>
   );
 }
 

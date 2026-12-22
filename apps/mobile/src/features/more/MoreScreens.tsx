@@ -39,11 +39,14 @@ import {
 } from '@/components/ui';
 import { FormInput, FormSelect } from '@/components/form';
 import { NotificationBell } from '@/features/home/HomeScreens';
+import { AddDesignSheet, DesignOwnerActions } from './GalleryManager';
 import { colors, space } from '@/theme';
 
 // ---------------------------------------------------------------------
 // More menu (role-specific)
 // ---------------------------------------------------------------------
+const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL || 'https://web-asd-projects2.vercel.app';
+
 export function MoreScreen() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -88,6 +91,14 @@ export function MoreScreen() {
             <ListItem left={<Ionicons name={it.icon} size={22} color={colors.walnut} />} title={it.label} onPress={() => router.push(it.go as never)} />
           </View>
         ))}
+        <Divider />
+        <ListItem
+          left={<Ionicons name="globe-outline" size={22} color={colors.walnut} />}
+          title={t('brand.visitWebsite')}
+          subtitle={WEB_URL.replace(/^https?:\/\//, '')}
+          right={<Ionicons name="open-outline" size={18} color={colors.muted} />}
+          onPress={() => void Linking.openURL(WEB_URL)}
+        />
       </Card>
       <Button title={t('common.signOut')} variant="secondary" icon="log-out-outline" onPress={confirmSignOut} style={{ marginTop: space.xl }} />
       <T variant="caption" style={{ textAlign: 'center', marginTop: space.lg }}>
@@ -285,7 +296,16 @@ export function DesignsScreen() {
   const qc = useQueryClient();
   const [category, setCategory] = useState('');
   const categories = useQuery({ queryKey: queryKeys.designs.categories, queryFn: () => services.designs.categories() });
-  const designs = useQuery({ queryKey: queryKeys.designs.list(category || undefined), queryFn: () => services.designs.list(category || undefined) });
+  const isOwner = me?.role === 'OWNER';
+  const [adding, setAdding] = useState(false);
+  // Owners also see hidden designs so they can manage them.
+  const designs = useQuery({
+    queryKey: [...queryKeys.designs.list(category || undefined), isOwner ? 'admin' : 'public'],
+    queryFn: async () => {
+      const rows = isOwner ? await services.designs.listAll() : await services.designs.list(category || undefined);
+      return isOwner && category ? rows.filter((d) => d.category_id === category) : rows;
+    },
+  });
   const favs = useQuery({ queryKey: queryKeys.designs.favourites, queryFn: () => services.designs.favourites() });
   const favSet = new Set((favs.data ?? []).map((f) => f.design_id));
   const ta = i18n.language === 'ta';
@@ -296,7 +316,12 @@ export function DesignsScreen() {
 
   return (
     <Screen onRefresh={() => void designs.refetch()} refreshing={designs.isRefetching}>
-      <Header title={t('designs.title')} subtitle={t('designs.subtitle')} />
+      <Header
+        title={t('designs.title')}
+        subtitle={t('designs.subtitle')}
+        right={isOwner ? <Button small icon="add" title={t('gallery.add')} onPress={() => setAdding(true)} /> : undefined}
+      />
+      {isOwner && <AddDesignSheet open={adding} onClose={() => setAdding(false)} />}
       <Chips
         value={category}
         onChange={setCategory}
@@ -323,7 +348,10 @@ export function DesignsScreen() {
                   <View style={{ padding: space.lg }}>
                     <Row style={{ justifyContent: 'space-between' }}>
                       <T variant="eyebrow">{ta ? d.category?.name_ta : d.category?.name_en}</T>
-                      {d.is_demo && <Badge tone="warning" label={t('common.demo')} />}
+                      <Row>
+                        {isOwner && !d.is_published && <Badge tone="neutral" label={t('gallery.hidden')} />}
+                        {d.is_demo && <Badge tone="warning" label={t('common.demo')} />}
+                      </Row>
                     </Row>
                     <T variant="subheading" style={{ marginTop: 4 }}>
                       {title}
@@ -348,6 +376,7 @@ export function DesignsScreen() {
                         <Ionicons name="logo-whatsapp" size={24} color={colors.whatsapp} />
                       </Pressable>
                     </Row>
+                    {isOwner && <DesignOwnerActions id={d.id} published={d.is_published} imagePaths={d.image_paths} />}
                   </View>
                 </Card>
               );

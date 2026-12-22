@@ -1,6 +1,6 @@
 import { toMillimetres, type LengthUnit } from '@woodcraft/business-rules';
 import type { MeasurementCategory, UserRole, AppointmentStatus, AppointmentType } from '@woodcraft/shared-types';
-import type { AppointmentValues, MaterialRequestValues, MeasurementItemValues } from '@woodcraft/shared-validation';
+import type { AppointmentValues, DesignValues, MaterialRequestValues, MeasurementItemValues } from '@woodcraft/shared-validation';
 import type { WoodcraftClient } from './client';
 import { AppError, check, unwrap } from './errors';
 
@@ -197,7 +197,7 @@ export function notificationsService(db: WoodcraftClient) {
     /** Subscribes to new notifications for the signed-in user. Returns an unsubscribe function. */
     subscribe(userId: string, onInsert: () => void) {
       const channel = db
-        .channel(`notifications:${userId}`)
+        .channel(`notifications:${userId}:${globalThis.crypto.randomUUID()}`) // unique: a channel can't be re-subscribed while the old one is closing
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `recipient_id=eq.${userId}` }, onInsert)
         .subscribe();
       return () => {
@@ -226,6 +226,49 @@ export function designsService(db: WoodcraftClient) {
     },
     publicUrl(path: string) {
       return db.storage.from('designs').getPublicUrl(path).data.publicUrl;
+    },
+
+    // ---- Owner gallery management (RLS: owner of the business only) ----
+    /** Every design including hidden ones (owner view). */
+    async listAll() {
+      return (
+        unwrap(
+          await db
+            .from('designs')
+            .select('*, category:design_categories(id, slug, name_en, name_ta)')
+            .is('deleted_at', null)
+            .order('created_at', { ascending: false }),
+        ) ?? []
+      );
+    },
+    async create(v: DesignValues) {
+      return unwrap(await db.from('designs').insert({ ...v, is_demo: false }).select('*').single());
+    },
+    async update(id: string, v: Partial<DesignValues>) {
+      return unwrap(await db.from('designs').update(v).eq('id', id).select('*').single());
+    },
+    /** Soft delete; the images are removed from storage. */
+    async remove(id: string, imagePaths: string[]) {
+      unwrap(await db.from('designs').update({ deleted_at: new Date().toISOString(), is_published: false }).eq('id', id));
+      if (imagePaths.length) {
+        const { error } = await db.storage.from('designs').remove(imagePaths);
+        check(error);
+      }
+    },
+    /** Uploads one image to the public designs bucket under <business_id>/… and returns its path. */
+    async uploadImage(businessId: string, body: Blob | ArrayBuffer | Uint8Array, fileName: string, mimeType: string) {
+      const ext = mimeType === 'image/png' ? 'png' : mimeType === 'image/webp' ? 'webp' : 'jpg';
+      const base = fileName.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'design';
+      const path = `${businessId}/${globalThis.crypto.randomUUID()}-${base}.${ext}`;
+      const { error } = await db.storage.from('designs').upload(path, body, { contentType: mimeType, upsert: false });
+      check(error);
+      return path;
+    },
+    async removeImages(paths: string[]) {
+      if (paths.length) {
+        const { error } = await db.storage.from('designs').remove(paths);
+        check(error);
+      }
     },
   };
 }

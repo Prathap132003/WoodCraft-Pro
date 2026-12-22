@@ -8,7 +8,7 @@ import { formatINR, whatsappShareLink } from '@woodcraft/shared-utils';
 import { services } from '@/services/supabase';
 import { useAuth } from '@/stores/auth';
 import { useAppMutation } from '@/hooks/useAppMutation';
-import { Badge, Button, EmptyState, PageHeader, QueryState, cx } from '@/components/ui';
+import { Badge, Button, ButtonLink, EmptyState, PageHeader, QueryState, cx } from '@/components/ui';
 
 export function DesignsPage() {
   const { t, i18n } = useTranslation();
@@ -27,7 +27,11 @@ export function DesignsPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 animate-in">
-      <PageHeader title={t('designs.title')} subtitle={t('designs.subtitle')} />
+      <PageHeader
+        title={t('designs.title')}
+        subtitle={t('designs.subtitle')}
+        actions={profile?.role === 'OWNER' && <ButtonLink to="/owner/gallery">{t('gallery.manage')}</ButtonLink>}
+      />
       <div className="mb-6 flex gap-2 overflow-x-auto pb-1">
         <button
           onClick={() => setCategory(undefined)}

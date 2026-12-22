@@ -16,7 +16,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   slug: 'woodcraft-pro',
   owner: 'prathap132003',
   scheme: 'woodcraftpro',
-  version: '0.1.0',
+  version: '0.2.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
@@ -28,7 +28,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     package: variant === 'production' ? 'com.woodcraftpro.app' : `com.woodcraftpro.app.${variant}`,
-    versionCode: 1,
+    versionCode: 2,
     adaptiveIcon: {
       backgroundColor: '#F8EFE6',
       foregroundImage: './assets/android-icon-foreground.png',
@@ -45,7 +45,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-secure-store',
     [
       'expo-splash-screen',
-      { image: './assets/splash-icon.png', imageWidth: 260, backgroundColor: '#FBF4EC' },
+      { image: './assets/splash-icon.png', imageWidth: 288, backgroundColor: '#FBF4EC' },
     ],
     [
       'expo-image-picker',
