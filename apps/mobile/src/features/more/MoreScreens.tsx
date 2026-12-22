@@ -45,7 +45,7 @@ import { colors, space } from '@/theme';
 // ---------------------------------------------------------------------
 // More menu (role-specific)
 // ---------------------------------------------------------------------
-const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL || 'https://web-asd-projects2.vercel.app';
+const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL || 'https://tripledotwoodcraft.vercel.app';
 
 export function MoreScreen() {
   const { t } = useTranslation();
