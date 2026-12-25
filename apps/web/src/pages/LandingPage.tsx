@@ -57,21 +57,33 @@ const WHY = [
 const KINETIC_A = ['WOODEN_DOORS', 'WOODEN_WINDOWS', 'WARDROBES', 'KITCHEN_INTERIORS', 'TV_SHOWCASES'] as const;
 const KINETIC_B = ['BEDROOM_INTERIORS', 'CUPBOARDS', 'CUSTOM_FURNITURE', 'FULL_HOME_INTERIORS', 'PLYWOOD_FURNITURE'] as const;
 
-/** Photos of our own work drifting past the headline, each at its own depth. */
-const FLOATERS = [
-  { img: 'carved-door', cls: 'left-[5%] top-[6%] w-[15vw] max-w-[230px] aspect-[3/4]', speed: -40 },
-  { img: 'kitchen-l-shape', cls: 'right-[5%] top-[10%] w-[24vw] max-w-[360px] aspect-[16/10]', speed: -20 },
-  { img: 'wardrobe-dresser', cls: 'left-[9%] bottom-[4%] w-[16vw] max-w-[240px] aspect-[3/4]', speed: -60 },
-  { img: 'wardrobe-sage', cls: 'right-[10%] bottom-[8%] w-[22vw] max-w-[330px] aspect-[4/3]', speed: -75 },
-  { img: 'tv-unit-stairs', cls: 'left-[42%] -bottom-[8%] w-[13vw] max-w-[200px] aspect-[3/4]', speed: -100 },
-  { img: 'door-teak', cls: 'left-[34%] top-[0%] w-[9vw] max-w-[140px] aspect-[9/20]', speed: -10 },
-] as const;
+type ProjectKind = 'kitchens' | 'wardrobes' | 'doors' | 'living';
 
-const GALLERY = [
-  'living-partition', 'kitchen-green-2', 'wardrobe-glass', 'tv-wall', 'pooja-unit', 'kitchen-grey', 'wardrobe-pink',
-  'tv-panel', 'carved-door', 'kitchen-white', 'wardrobe-cream', 'living-unit', 'kitchen-maroon', 'door-oval',
-  'wardrobe-sage-2', 'tv-stand', 'study-unit', 'kitchen-compact',
+/** Our own finished work, laid out as a bento grid (spans are for the 4-column desktop grid). */
+const PROJECTS: { img: string; kind: ProjectKind; wide?: boolean; tall?: boolean }[] = [
+  { img: 'living-partition', kind: 'living', wide: true, tall: true },
+  { img: 'carved-door', kind: 'doors', tall: true },
+  { img: 'kitchen-green', kind: 'kitchens', tall: true },
+  { img: 'wardrobe-lit', kind: 'wardrobes', wide: true, tall: true },
+  { img: 'tv-wall', kind: 'living' },
+  { img: 'kitchen-maroon', kind: 'kitchens' },
+  { img: 'door-teak', kind: 'doors', tall: true },
+  { img: 'wardrobe-pink', kind: 'wardrobes', tall: true },
+  { img: 'pooja-unit', kind: 'living', wide: true },
+  { img: 'kitchen-grey', kind: 'kitchens', tall: true },
+  { img: 'wardrobe-sage', kind: 'wardrobes', wide: true },
+  { img: 'tv-unit-stairs', kind: 'living', tall: true },
+  { img: 'door-oval', kind: 'doors', tall: true },
+  { img: 'kitchen-white', kind: 'kitchens' },
 ];
+
+/** Label for each kind (reuses the project-type names). */
+const KIND_LABEL: Record<ProjectKind, string> = {
+  kitchens: 'enums.projectType.KITCHEN_INTERIORS',
+  wardrobes: 'enums.projectType.WARDROBES',
+  doors: 'enums.projectType.WOODEN_DOORS',
+  living: 'landing.services.living',
+};
 
 const MOTION_QUERY = '(prefers-reduced-motion: no-preference)';
 const HSCROLL_QUERY = '(min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)';
@@ -262,6 +274,87 @@ function Door({ side }: { side: 'left' | 'right' }) {
   );
 }
 
+/** Filterable bento grid of our projects. */
+function ProjectsShowcase() {
+  const { t } = useTranslation();
+  const [kind, setKind] = useState<ProjectKind | 'all'>('all');
+  const grid = useRef<HTMLDivElement>(null);
+  const first = useRef(true);
+  const shown = PROJECTS.filter((p) => kind === 'all' || p.kind === kind);
+
+  // Tiles settle in after a filter change.
+  useLayoutEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (!window.matchMedia(MOTION_QUERY).matches || !grid.current) return;
+    const tiles = grid.current.querySelectorAll('.proj-tile');
+    const tw = gsap.fromTo(tiles, { opacity: 0, y: 30, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, stagger: 0.05, ease: 'power3.out', overwrite: true });
+    ScrollTrigger.refresh();
+    return () => {
+      tw.kill();
+    };
+  }, [kind]);
+
+  const chips: Array<ProjectKind | 'all'> = ['all', 'kitchens', 'wardrobes', 'doors', 'living'];
+  return (
+    <div className="relative rounded-t-[2.5rem] bg-cream pb-24 pt-24 sm:pb-32 sm:pt-28">
+      <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-8">
+          <div>
+            <Label n="04">{t('landing.projectsEyebrow')}</Label>
+            <h2 className="mt-5 max-w-2xl font-luxe text-[clamp(2.6rem,5vw,4.6rem)] font-semibold leading-[0.98] text-wood">
+              <Words text={t('landing.showreelTitle')} className="reel-word" />
+            </h2>
+          </div>
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label={t('common.filter')}>
+            {chips.map((c) => (
+              <button
+                key={c}
+                role="tab"
+                aria-selected={kind === c}
+                onClick={() => setKind(c)}
+                className={cx(
+                  'rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-[0.15em] transition-colors',
+                  kind === c ? 'border-wood bg-wood text-cream' : 'border-wood/15 text-wood/70 hover:border-wood/50 hover:text-wood',
+                )}
+              >
+                {c === 'all' ? t('common.all') : t(KIND_LABEL[c])}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div ref={grid} className="proj-grid mt-12 grid grid-flow-dense auto-rows-[150px] grid-cols-2 gap-3 sm:auto-rows-[190px] sm:gap-4 lg:auto-rows-[210px] lg:grid-cols-4">
+          {shown.map((p) => (
+            <Link
+              key={p.img}
+              to="/designs"
+              className={cx('proj-tile group relative overflow-hidden rounded-[1.4rem] bg-sand', p.wide && 'col-span-2', p.tall && 'row-span-2')}
+            >
+              <Pic name={p.img} sizes="(max-width: 1024px) 50vw, 25vw" className="size-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#120a06]/75 via-transparent to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-100" />
+              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 sm:p-5">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-cream/90">{t(KIND_LABEL[p.kind])}</p>
+                <span className="flex size-9 translate-y-2 items-center justify-center rounded-full bg-cream text-wood opacity-0 transition duration-500 group-hover:translate-y-0 group-hover:opacity-100">
+                  <ArrowRight className="size-4" />
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
+
+        <div className="mt-12 flex justify-center">
+          <Link to="/designs" className="group inline-flex items-center gap-2 rounded-full bg-walnut px-8 py-4 text-sm font-semibold text-cream shadow-[var(--shadow-lift)] transition-colors hover:bg-wood">
+            {t('landing.viewAllProjects')} <ArrowRight className="size-4 transition group-hover:translate-x-1" />
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const primaryBtn =
   'group inline-flex items-center gap-2 rounded-full bg-[#e7c49a] px-7 py-3.5 text-sm font-semibold text-[#2b1a0f] shadow-[0_12px_40px_-12px_rgba(231,196,154,0.6)] transition-colors hover:bg-[#f1d3a3]';
 const ghostBtn =
@@ -403,11 +496,14 @@ export function LandingPage() {
     });
 
     mm.add(MOTION_QUERY, () => {
-      // 5 · FLOATING GALLERY – photos drift past the headline at different depths
-      gsap.utils.toArray<HTMLElement>('.float-img').forEach((el) => {
-        gsap.fromTo(el, { y: 120 }, { y: Number(el.dataset.speed) * 4, ease: 'none', scrollTrigger: { trigger: '.floaters', start: 'top bottom', end: 'bottom top', scrub: true } });
+      // 5 · PROJECTS – heading rises, tiles arrive in waves as they scroll in
+      gsap.from('.reel-word', { yPercent: 105, stagger: 0.05, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.proj-grid', start: 'top 95%', once: true } });
+      gsap.set('.proj-tile', { opacity: 0, y: 60 });
+      ScrollTrigger.batch('.proj-tile', {
+        start: 'top 92%',
+        once: true,
+        onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.9, stagger: 0.08, ease: 'power3.out', overwrite: true }),
       });
-      gsap.from('.reel-word', { yPercent: 105, stagger: 0.05, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.floaters', start: 'top 55%', once: true } });
 
       // Framed photo grows to full screen (transform only, so it stays smooth)
       gsap
@@ -624,33 +720,11 @@ export function LandingPage() {
         )}
       </section>
 
-      {/* 5 · PROJECTS – floating gallery, then an endless strip */}
-      <section id="projects" className="relative bg-[#120a06]">
-        <div className="floaters relative flex min-h-[100svh] items-center justify-center overflow-hidden px-6">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(231,196,154,0.12),transparent_60%)]" />
-          {motion &&
-            FLOATERS.map((f) => (
-              <div key={f.img} data-speed={f.speed} className={cx('float-img absolute hidden overflow-hidden rounded-2xl shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/10 md:block', f.cls)}>
-                <Pic name={f.img} sizes="25vw" className="size-full object-cover" />
-              </div>
-            ))}
-          <div className="relative text-center">
-            <div className="flex justify-center">
-              <Label n="04" light>
-                {t('landing.projectsEyebrow')}
-              </Label>
-            </div>
-            <h2 className="mt-6 max-w-4xl font-luxe text-[clamp(2.8rem,7vw,6.8rem)] font-semibold leading-[0.95] text-cream">
-              <Words text={t('landing.showreelTitle')} className="reel-word" />
-            </h2>
-            <Link to="/designs" className={cx(primaryBtn, 'mt-10')}>
-              {t('landing.viewAllProjects')} <ArrowRight className="size-4 transition group-hover:translate-x-1" />
-            </Link>
-          </div>
-        </div>
-
+      {/* 5 · PROJECTS – filterable bento grid of our work, then a photo that fills the screen */}
+      <section id="projects" className="relative bg-[#1a100a]">
+        <ProjectsShowcase />
         {/* A framed photo that opens up to fill the whole screen */}
-        <div className="reel relative h-[100svh] overflow-hidden">
+        <div className="reel relative h-[100svh] overflow-hidden bg-[#120a06]">
           <div className="reel-frame absolute inset-0 overflow-hidden">
             <Pic name="tv-unit-marble" sizes="100vw" className="reel-media size-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#120a06]/85 via-[#120a06]/10 to-transparent" />
@@ -663,24 +737,6 @@ export function LandingPage() {
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-b-[2.5rem] bg-cream pb-20 pt-20">
-          <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
-            <h2 className="font-luxe text-[clamp(2.2rem,4vw,3.6rem)] font-semibold leading-none text-wood" data-reveal>
-              {t('landing.projectsTitle')}
-            </h2>
-          </div>
-          <div className="marquee-mask mt-10 space-y-5">
-            {[0, 1].map((row) => (
-              <div key={row} className={cx('marquee-row flex w-max gap-5', row === 1 && 'marquee-reverse')}>
-                {[...GALLERY, ...GALLERY].map((img, i) => (
-                  <div key={i} className="h-56 w-44 shrink-0 overflow-hidden rounded-2xl sm:h-72 sm:w-56">
-                    <img src={`/work/${row ? GALLERY[(i + 7) % GALLERY.length] : img}-sm.webp`} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
       </section>
 
       {/* 6 · PROCESS */}
