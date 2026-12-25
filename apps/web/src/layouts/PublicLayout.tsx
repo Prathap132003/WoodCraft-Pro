@@ -24,12 +24,14 @@ export function PublicLayout() {
   }, []);
   // On the home page the header floats transparently over the full-screen hero.
   const overlay = isHome && !scrolled && !open;
+  // The home page is dark, so its header stays dark glass after scrolling.
+  const dark = isHome && !open;
   const links = [
-    { href: '/#home', label: t('landing.nav.home') },
-    { href: '/#about', label: t('landing.nav.about') },
-    { href: '/#services', label: t('landing.nav.services') },
-    { href: '/#projects', label: t('landing.nav.projects') },
-    { href: '/#contact', label: t('landing.nav.contact') },
+    { href: `${isHome ? '' : '/'}#home`, label: t('landing.nav.home') },
+    { href: `${isHome ? '' : '/'}#about`, label: t('landing.nav.about') },
+    { href: `${isHome ? '' : '/'}#services`, label: t('landing.nav.services') },
+    { href: `${isHome ? '' : '/'}#projects`, label: t('landing.nav.projects') },
+    { href: `${isHome ? '' : '/'}#contact`, label: t('landing.nav.contact') },
   ];
   const wa = whatsappLink(BUSINESS_WHATSAPP);
   const tel = telLink(BUSINESS_WHATSAPP);
@@ -45,7 +47,7 @@ export function PublicLayout() {
           to="/login"
           className={cx(
             'rounded-full border px-5 py-2 text-sm font-semibold transition',
-            overlay ? 'border-cream/60 text-cream hover:bg-white/10' : 'border-walnut/60 text-walnut hover:bg-beige',
+            dark ? 'border-cream/60 text-cream hover:bg-white/10' : 'border-walnut/60 text-walnut hover:bg-beige',
           )}
         >
           {t('auth.signIn')}
@@ -62,20 +64,24 @@ export function PublicLayout() {
         className={cx(
           'top-0 z-40 transition-all duration-500',
           isHome ? 'fixed inset-x-0' : 'sticky',
-          overlay ? 'border-b border-transparent bg-transparent' : 'border-b border-line/60 bg-cream/90 shadow-sm backdrop-blur-md',
+          overlay
+            ? 'border-b border-transparent bg-transparent'
+            : dark
+              ? 'border-b border-white/10 bg-[#140c07]/75 shadow-lg backdrop-blur-md'
+              : 'border-b border-line/60 bg-cream/90 shadow-sm backdrop-blur-md',
         )}
       >
         <div className={cx('mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 transition-all duration-500 sm:px-6', overlay ? 'py-4' : 'py-1.5')}>
-          <span className={cx('rounded-2xl transition-all duration-500', overlay && 'bg-cream/90 px-2 shadow-lg')}>
+          <span className={cx('rounded-2xl transition-all duration-500', dark && 'bg-cream/90 px-2 shadow-lg')}>
             <Logo size={overlay ? 'md' : 'lg'} />
           </span>
-          <nav className={cx('hidden items-center gap-7 text-sm font-medium lg:flex', overlay ? 'text-cream/90' : 'text-ink/85')}>
+          <nav className={cx('hidden items-center gap-7 text-sm font-medium lg:flex', dark ? 'text-cream/90' : 'text-ink/85')}>
             {links.map((l) => (
-              <a key={l.href} href={l.href} className={cx('border-b-2 border-transparent py-1 hover:border-caramel', overlay ? 'hover:text-white' : 'hover:text-walnut')}>
+              <a key={l.href} href={l.href} className={cx('border-b-2 border-transparent py-1 hover:border-caramel', dark ? 'hover:text-white' : 'hover:text-walnut')}>
                 {l.label}
               </a>
             ))}
-            <NavLink to="/designs" className={({ isActive }) => cx('border-b-2 py-1', overlay ? 'hover:text-white' : 'hover:text-walnut', isActive ? 'border-caramel text-walnut' : 'border-transparent')}>
+            <NavLink to="/designs" className={({ isActive }) => cx('border-b-2 py-1', dark ? 'hover:text-white' : 'hover:text-walnut', isActive ? 'border-caramel text-walnut' : 'border-transparent')}>
               {t('nav.designs')}
             </NavLink>
           </nav>
@@ -84,15 +90,15 @@ export function PublicLayout() {
               to="/install"
               className={cx(
                 'inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold transition',
-                overlay ? 'border-cream/40 bg-white/10 text-cream backdrop-blur hover:bg-white/20' : 'border-caramel/60 bg-gold-soft text-walnut hover:bg-beige',
+                dark ? 'border-cream/40 bg-white/10 text-cream backdrop-blur hover:bg-white/20' : 'border-caramel/60 bg-gold-soft text-walnut hover:bg-beige',
               )}
             >
               <Smartphone className="size-4" /> {t('install.cta')}
             </Link>
-            <LanguageSwitcher tone={overlay ? 'dark' : 'light'} />
+            <LanguageSwitcher tone={dark ? 'dark' : 'light'} />
             {account}
           </div>
-          <button onClick={() => setOpen(!open)} className={cx('rounded-xl p-2 sm:hidden', overlay ? 'text-cream' : 'text-walnut')} aria-label={t('nav.more')} aria-expanded={open}>
+          <button onClick={() => setOpen(!open)} className={cx('rounded-xl p-2 sm:hidden', dark ? 'text-cream' : 'text-walnut')} aria-label={t('nav.more')} aria-expanded={open}>
             {open ? <X className="size-6" /> : <Menu className="size-6" />}
           </button>
         </div>

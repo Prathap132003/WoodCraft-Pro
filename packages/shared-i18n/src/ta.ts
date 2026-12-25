@@ -433,6 +433,10 @@ export const ta: Translation = {
   },
   landing: {
     scroll: 'கீழே',
+    doorsHint: 'கதவுகளைத் திறக்க கீழே உருட்டவும்',
+    swipeHint: 'தொடர்ந்து உருட்டவும்',
+    statementEyebrow: 'எங்கள் கைவினை',
+    showreelTitle: 'ஒவ்வொரு மூலையும் கைவினையால்',
     nextSection: 'அடுத்த பகுதி',
     aboutEyebrow: 'நாங்கள் யார்',
     whyTitle: 'கையால் உருவாக்கியது. நீடித்து நிற்கும்.',

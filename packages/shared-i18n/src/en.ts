@@ -431,6 +431,10 @@ export const en = {
   },
   landing: {
     scroll: 'Scroll',
+    doorsHint: 'Scroll to open the doors',
+    swipeHint: 'Keep scrolling',
+    statementEyebrow: 'Our craft',
+    showreelTitle: 'Every corner, made by hand',
     nextSection: 'Next section',
     aboutEyebrow: 'Who we are',
     whyTitle: 'Crafted by hand. Built to last.',
