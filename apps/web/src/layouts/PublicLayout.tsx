@@ -67,7 +67,7 @@ export function PublicLayout() {
           overlay
             ? 'border-b border-transparent bg-transparent'
             : dark
-              ? 'border-b border-white/10 bg-[#140c07]/75 shadow-lg backdrop-blur-md'
+              ? 'border-b border-white/10 bg-[#120a06]/92 shadow-lg'
               : 'border-b border-line/60 bg-cream/90 shadow-sm backdrop-blur-md',
         )}
       >
